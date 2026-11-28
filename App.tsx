@@ -42,6 +42,7 @@ import {
 } from './types';
 import { 
   generateLyricsAndPrompt, 
+  generateLyricVariation,
   analyzeAudioStyle, 
   analyzeYouTubeLink, 
   analyzeGenreRemix, 
@@ -147,6 +148,11 @@ export default function App() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<GenerationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Variasi Lain & Anti-Repetitive Vocabulary Engine State
+  const [variationHistory, setVariationHistory] = useState<string[]>([]);
+  const [isGeneratingVariation, setIsGeneratingVariation] = useState<boolean>(false);
+  const [variationError, setVariationError] = useState<string | null>(null);
 
   // API Key State
   const [apiKey, setApiKey] = useState('');
@@ -446,6 +452,10 @@ export default function App() {
         isRepetitiveChantOn
       );
       setResult(data);
+      if (data && data.modifiedLyrics) {
+        setVariationHistory([data.modifiedLyrics]);
+      }
+      setVariationError(null);
     } catch (err: any) {
       setError(err.message || "Terjadi kesalahan saat memproses permintaan.");
     } finally {
@@ -459,6 +469,9 @@ export default function App() {
     setNegativePrompt('');
     setResult(null);
     setError(null);
+    setVariationHistory([]);
+    setVariationError(null);
+    setIsGeneratingVariation(false);
     setSelectedInstruments([]);
     setSelectedGenreRemixes([]);
     setSuggestedProfiles([]);
@@ -510,6 +523,51 @@ export default function App() {
     });
     handleClearAudio();
   }, []);
+
+  const handleGenerateVariation = async () => {
+    if (!result || isGeneratingVariation || isLoading) return;
+
+    setIsGeneratingVariation(true);
+    setVariationError(null);
+
+    const styleLabel = (style === StyleOption.CUSTOM && customStyle && customStyle.trim())
+      ? customStyle
+      : STYLE_LABELS[style];
+    const languageLabel = language === LanguageOption.AUTO
+      ? "Otomatis"
+      : LANGUAGE_LABELS[language];
+
+    const currentHistory = variationHistory.length > 0 
+      ? variationHistory 
+      : [result.modifiedLyrics];
+
+    try {
+      const variation = await generateLyricVariation(
+        result.songTitle,
+        currentHistory,
+        styleLabel,
+        languageLabel,
+        songStructure
+      );
+
+      if (variation && variation.modifiedLyrics) {
+        setResult(prev => prev ? {
+          ...prev,
+          songTitle: prev.songTitle,
+          modifiedLyrics: variation.modifiedLyrics
+        } : null);
+
+        setVariationHistory(prev => [...prev, variation.modifiedLyrics]);
+      } else {
+        throw new Error("Lirik variasi yang diterima kosong.");
+      }
+    } catch (err: any) {
+      console.error("Gagal menghasilkan variasi lirik:", err);
+      setVariationError(err?.message || "Gagal menghasilkan variasi baru. Lirik sebelumnya tetap dipertahankan.");
+    } finally {
+      setIsGeneratingVariation(false);
+    }
+  };
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -1448,11 +1506,64 @@ export default function App() {
                    <div className="text-3xl font-bold text-white">{result.songTitle}</div>
                 </div>
                 <div className="mb-8">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Lirik</h3>
-                    <button onClick={() => handleCopy(result.modifiedLyrics)} className="text-[11px] text-slate-400 hover:text-white transition-colors bg-white/5 px-2 py-1 rounded border border-white/5">Salin</button>
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Lirik</h3>
+                      {variationHistory.length > 1 && (
+                        <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-mono rounded-full font-semibold">
+                          Variasi #{variationHistory.length}
+                        </span>
+                      )}
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <button 
+                        type="button"
+                        onClick={handleGenerateVariation} 
+                        disabled={isGeneratingVariation || isLoading}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 transition-all text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed shadow-sm shadow-emerald-500/10"
+                        title="Hasilkan versi lirik alternatif baru dengan Anti-Repetitive Vocabulary Engine"
+                      >
+                        {isGeneratingVariation ? (
+                          <>
+                            <svg className="animate-spin -ml-0.5 mr-1 h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>Memproses Variasi...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-sm font-bold">↻</span>
+                            <span>VARIASI LAIN</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button 
+                        onClick={() => handleCopy(result.modifiedLyrics)} 
+                        className="text-[11px] text-slate-400 hover:text-white transition-colors bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/5 font-medium"
+                      >
+                        Salin
+                      </button>
+                    </div>
                   </div>
-                  <div className="whitespace-pre-wrap font-serif text-slate-300 text-lg italic leading-relaxed">{result.modifiedLyrics}</div>
+
+                  {variationError && (
+                    <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center justify-between animate-in fade-in">
+                      <div className="flex items-center gap-2">
+                        <svg className="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>{variationError}</span>
+                      </div>
+                      <button onClick={() => setVariationError(null)} className="text-red-400 hover:text-red-300 ml-2 font-bold text-sm">✕</button>
+                    </div>
+                  )}
+
+                  <div className={`whitespace-pre-wrap font-serif text-slate-300 text-lg italic leading-relaxed transition-opacity duration-300 ${isGeneratingVariation ? 'opacity-40 select-none' : 'opacity-100'}`}>
+                    {result.modifiedLyrics}
+                  </div>
                 </div>
 
                 <div className="pt-8 border-t border-white/5">

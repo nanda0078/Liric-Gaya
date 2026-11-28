@@ -4,6 +4,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { 
   StyleOption, 
   GenerationResponse, 
+  LyricVariationResponse,
   STYLE_LABELS, 
   LanguageOption, 
   LANGUAGE_LABELS, 
@@ -34,6 +35,8 @@ import {
   VOCAL_GENDER_LABELS,
   GENRE_REMIX_CATEGORIES
 } from "../types";
+
+import { buildAntiRepetitiveContext } from "./antiRepetitiveEngine";
 
 export const getActiveApiKey = (): string => {
   if (typeof window !== 'undefined') {
@@ -549,3 +552,97 @@ export const generateLyricsAndPrompt = async (
     throw new Error("Failed to generate content.");
   }
 };
+
+const variationResponseSchema = {
+  type: Type.OBJECT,
+  properties: {
+    songTitle: {
+      type: Type.STRING,
+      description: "Original song title, strictly unchanged.",
+    },
+    modifiedLyrics: {
+      type: Type.STRING,
+      description: "Complete alternative version of lyrics with exact same section tags, completely new vocabulary, fresh metaphors and expressions.",
+    },
+  },
+  required: ["songTitle", "modifiedLyrics"],
+};
+
+export const generateLyricVariation = async (
+  songTitle: string,
+  variationHistory: string[],
+  styleLabel: string,
+  languageLabel: string,
+  songStructure: string = ""
+): Promise<LyricVariationResponse> => {
+  const antiRepetitivePayload = buildAntiRepetitiveContext(songTitle, variationHistory);
+
+  const promptContent = `
+ROLE:
+You are an expert professional songwriter, lyricist, and creative storytelling specialist.
+
+TASK:
+Create one completely new full-length alternative version of the existing song lyrics.
+
+CORE REQUIREMENTS:
+1. Preserve the original song title exactly: "${songTitle}".
+2. Preserve the original theme, central message, emotional identity, storytelling concept, musical genre, language, and narrative perspective.
+3. Maintain the exact original song section order and structural organization.
+4. Preserve the original number of sections and aim to maintain the same number of lyric lines in each section.
+5. Rewrite the entire song creatively from the beginning.
+6. Introduce substantially different vocabulary, imagery, metaphors, expressions, sentence structures, and storytelling techniques.
+7. Avoid repetitive clichés, overused expressions, and vocabulary patterns found in previous versions.
+8. Analyze all available previous lyric versions before creating a new alternative.
+9. Do not rely on simple synonym replacement or superficial paraphrasing.
+10. Do not force unusual vocabulary merely to create differences.
+11. Maintain natural, emotionally convincing, singable, coherent, and professionally written lyrics.
+12. Preserve the original emotional intensity and lyrical quality.
+13. Ensure the new lyrics feel like an independently written alternative song while maintaining the original song's identity.
+
+ANTI-REPETITION RULE:
+Avoid unnecessary reuse of dominant words, phrases, metaphors, imagery, and sentence patterns from previous versions.
+Words such as coffee, sunset, rain, longing, shadows, night, loneliness, stars, wounds, and memories are not permanently prohibited. Use them only when contextually appropriate and avoid predictable repetition.
+
+CREATIVE DIVERSITY:
+Explore different narrative approaches, sensory details, emotional expressions, symbolic imagery, and poetic techniques.
+Each new generation must introduce a meaningful creative direction rather than merely rearranging existing sentences.
+
+OUTPUT FORMAT:
+Return only:
+- Original song title, unchanged.
+- Complete alternative lyrics.
+- Original section labels and their original order.
+Do not include explanations, analysis, commentary, or descriptions of the changes.
+
+CONTEXT:
+Song Title: ${songTitle}
+Musical Genre/Style: ${styleLabel || 'Consistent with previous versions'}
+Language: ${languageLabel || 'Same as previous versions'}
+Structural Organization: ${songStructure || 'Preserve exact section order of previous versions'}
+
+${antiRepetitivePayload}
+  `;
+
+  try {
+    const ai = getAIClient();
+    const response = await ai.models.generateContent({
+      model: "gemini-3-flash-preview",
+      contents: { parts: [{ text: promptContent }] },
+      config: {
+        responseMimeType: "application/json",
+        responseSchema: variationResponseSchema,
+        systemInstruction: `You are an elite lyricist rewriting a song into a fresh creative alternative. You strictly retain the exact original songTitle ("${songTitle}"). You rewrite the entire lyric with new expressions, new metaphors, and diverse vocabulary while honoring the exact song structure and emotional heart.`
+      },
+    });
+
+    const parsed = JSON.parse(response.text || "{}") as LyricVariationResponse;
+    return {
+      songTitle: songTitle,
+      modifiedLyrics: parsed.modifiedLyrics || ""
+    };
+  } catch (error: any) {
+    console.error("Gemini Variation API Error:", error);
+    throw new Error(error?.message || "Gagal menghasilkan variasi lirik baru.");
+  }
+};
+

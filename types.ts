@@ -128,6 +128,11 @@ export interface GenerationResponse {
   musicPromptSummary: string;
 }
 
+export interface LyricVariationResponse {
+  songTitle: string;
+  modifiedLyrics: string;
+}
+
 export interface InstrumentDetail {
   name: string;
   description: string;
