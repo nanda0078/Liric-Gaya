@@ -40,7 +40,21 @@ import {
   EMOTIONAL_RAP_DESCRIPTIONS,
   VocalGender,
   VOCAL_GENDER_LABELS,
-  DUET_DISTRIBUTION_PRESETS
+  DUET_DISTRIBUTION_PRESETS,
+  LanguageMixingPattern,
+  LANGUAGE_MIXING_PATTERN_LABELS,
+  LANGUAGE_MIXING_PATTERN_DESCRIPTIONS,
+  LanguageRatio,
+  LANGUAGE_RATIO_LABELS,
+  LanguageTransitionStyle,
+  LANGUAGE_TRANSITION_STYLE_LABELS,
+  MultilingualPronunciation,
+  MULTILINGUAL_PRONUNCIATION_LABELS,
+  LyricalLanguageCharacter,
+  LYRICAL_LANGUAGE_CHARACTER_LABELS,
+  STANDARD_MULTILINGUAL_SECTIONS,
+  LanguageSectionMapping,
+  MultilingualSectionName
 } from './types';
 import { 
   generateLyricsAndPrompt, 
@@ -106,6 +120,15 @@ export default function App() {
   const [customVocalGender, setCustomVocalGender] = useState('');
   const [primaryLanguage, setPrimaryLanguage] = useState<LanguageOption>(LanguageOption.INDONESIA);
   const [secondaryLanguages, setSecondaryLanguages] = useState<LanguageOption[]>([]);
+  // Enhanced Multilingual States (V1.1)
+  const [isMultilingualAdvancedOpen, setIsMultilingualAdvancedOpen] = useState(false);
+  const [languageMixingPattern, setLanguageMixingPattern] = useState<LanguageMixingPattern>(LanguageMixingPattern.AI_DYNAMIC);
+  const [languageRatio, setLanguageRatio] = useState<LanguageRatio>(LanguageRatio.AI_BALANCED);
+  const [customLanguageRatio, setCustomLanguageRatio] = useState('');
+  const [languageTransitionStyle, setLanguageTransitionStyle] = useState<LanguageTransitionStyle>(LanguageTransitionStyle.AI_AUTOMATIC);
+  const [multilingualPronunciation, setMultilingualPronunciation] = useState<MultilingualPronunciation>(MultilingualPronunciation.AI_AUTOMATIC);
+  const [lyricalLanguageCharacter, setLyricalLanguageCharacter] = useState<LyricalLanguageCharacter>(LyricalLanguageCharacter.AI_AUTOMATIC);
+  const [languageSectionMapping, setLanguageSectionMapping] = useState<LanguageSectionMapping>({});
 
   // Emotional Rap State
   const [isEmotionalRapOn, setIsEmotionalRapOn] = useState(false);
@@ -458,7 +481,14 @@ export default function App() {
         isVerseFlowOptimizerOn,
         customVocalGender,
         isRepetitiveChantOn,
-        customDuetDistribution
+        customDuetDistribution,
+        languageMixingPattern,
+        languageRatio,
+        customLanguageRatio,
+        languageTransitionStyle,
+        multilingualPronunciation,
+        lyricalLanguageCharacter,
+        languageSectionMapping
       );
       setResult(data);
       if (data && data.modifiedLyrics) {
@@ -523,6 +553,14 @@ export default function App() {
     setCustomVocalGender('');
     setPrimaryLanguage(LanguageOption.INDONESIA);
     setSecondaryLanguages([]);
+    setIsMultilingualAdvancedOpen(false);
+    setLanguageMixingPattern(LanguageMixingPattern.AI_DYNAMIC);
+    setLanguageRatio(LanguageRatio.AI_BALANCED);
+    setCustomLanguageRatio('');
+    setLanguageTransitionStyle(LanguageTransitionStyle.AI_AUTOMATIC);
+    setMultilingualPronunciation(MultilingualPronunciation.AI_AUTOMATIC);
+    setLyricalLanguageCharacter(LyricalLanguageCharacter.AI_AUTOMATIC);
+    setLanguageSectionMapping({});
     setIsFixedTempoOn(true);
     setIsEmotionalRapOn(false);
     setEmotionalRapVariant(EmotionalRapVariant.MID_FAST);
@@ -1108,7 +1146,7 @@ export default function App() {
               <Toggle checked={isMultilingualOn} onChange={setIsMultilingualOn} />
             </div>
             
-            <div className={`transition-all duration-300 ease-in-out overflow-visible ${isMultilingualOn ? 'max-h-[1800px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+            <div className={`transition-all duration-300 ease-in-out overflow-visible ${isMultilingualOn ? 'max-h-[4000px] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
               <div className="space-y-8 pt-6 border-t border-white/5">
                 
                 {/* 1. SEKSI BAHASA (WHAT) */}
@@ -1221,6 +1259,254 @@ export default function App() {
                       </div>
                     </div>
                   </div>
+                </div>
+
+                {/* 4. SEKSI PENGATURAN LANJUTAN MULTILINGUAL (EXPANDABLE / ACCORDION) */}
+                <div className="p-4 bg-white/5 rounded-2xl border border-white/10 transition-all">
+                  <div 
+                    onClick={() => setIsMultilingualAdvancedOpen(!isMultilingualAdvancedOpen)}
+                    className="flex items-center justify-between cursor-pointer select-none group"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-violet-600/20 text-violet-400 flex items-center justify-center">
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h4 className="text-xs font-bold text-accent uppercase tracking-widest group-hover:text-white transition-colors">
+                            4. Pengaturan Lanjutan Multilingual
+                          </h4>
+                          <span className="text-[9px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-medium border border-violet-500/30">
+                            {languageMixingPattern === LanguageMixingPattern.AI_DYNAMIC && languageRatio === LanguageRatio.AI_BALANCED ? 'AI Automatic Active' : 'Custom Configured'}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-500">Pola pencampuran, target proporsi, pemetaan per bagian, transisi, & kontrol fonetik.</p>
+                      </div>
+                    </div>
+                    <div className={`p-1.5 rounded-lg bg-white/5 text-slate-400 group-hover:text-white transition-transform duration-300 ${isMultilingualAdvancedOpen ? 'rotate-180 text-violet-400' : ''}`}>
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {isMultilingualAdvancedOpen && (
+                    <div className="mt-6 pt-5 border-t border-white/5 space-y-6 animate-in fade-in slide-in-from-top-2">
+                      {/* A. POLA PENCAMPURAN BAHASA */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            A. Pola Pencampuran Bahasa (Language Mixing Pattern)
+                          </label>
+                          <span className="text-[10px] text-accent font-mono">
+                            {LANGUAGE_MIXING_PATTERN_LABELS[languageMixingPattern]}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                          {Object.entries(LANGUAGE_MIXING_PATTERN_LABELS).map(([value, label]) => (
+                            <div
+                              key={value}
+                              onClick={() => setLanguageMixingPattern(value as LanguageMixingPattern)}
+                              className={`p-2.5 rounded-xl border cursor-pointer transition-all ${
+                                languageMixingPattern === value
+                                  ? 'bg-accent/20 border-accent text-white shadow-[0_0_12px_rgba(124,58,237,0.3)]'
+                                  : 'bg-slate-900/40 border-white/5 text-slate-400 hover:border-white/20 hover:text-slate-200'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 mb-1">
+                                <div className={`w-2 h-2 rounded-full ${languageMixingPattern === value ? 'bg-accent shadow-[0_0_8px_rgba(124,58,237,1)]' : 'bg-slate-700'}`}></div>
+                                <span className="text-[11px] font-bold">{label}</span>
+                              </div>
+                              <p className="text-[9px] text-slate-500 leading-tight">
+                                {LANGUAGE_MIXING_PATTERN_DESCRIPTIONS[value as LanguageMixingPattern]}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* B. PROPORSI PENGGUNAAN BAHASA */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            B. Proporsi Penggunaan Bahasa (Language Ratio Target)
+                          </label>
+                          <span className="text-[10px] text-accent font-mono">
+                            {LANGUAGE_RATIO_LABELS[languageRatio]}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {Object.entries(LANGUAGE_RATIO_LABELS).map(([value, label]) => (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => setLanguageRatio(value as LanguageRatio)}
+                              className={`text-xs px-3 py-1.5 rounded-xl border transition-all ${
+                                languageRatio === value
+                                  ? 'bg-accent text-white border-accent shadow-md font-bold'
+                                  : 'bg-slate-900/60 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                        {languageRatio === LanguageRatio.CUSTOM && (
+                          <div className="mt-2">
+                            <input
+                              type="text"
+                              value={customLanguageRatio}
+                              onChange={(e) => setCustomLanguageRatio(e.target.value)}
+                              placeholder="Misal: Utama 60% : Campuran 40% (atau sebutkan target spesifik)..."
+                              className="w-full bg-slate-950/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-accent"
+                            />
+                          </div>
+                        )}
+                        <p className="text-[10px] text-slate-500 mt-1 italic">
+                          Target komposisi artistik lirik. AI tetap memprioritaskan musikalitas dan kealamian bait tanpa pemaksaan kaku.
+                        </p>
+                      </div>
+
+                      {/* C. PENEMPATAN BAHASA BERDASARKAN STRUKTUR LAGU */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                            C. Penempatan Bahasa Berdasarkan Bagian Lagu (Section Mapping)
+                          </label>
+                          {Object.keys(languageSectionMapping).length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setLanguageSectionMapping({})}
+                              className="text-[10px] text-slate-500 hover:text-red-400 transition-colors"
+                            >
+                              Reset ke Otomatis AI
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-slate-500 mb-3">
+                          Tentukan bahasa spesifik per bagian, atau biarkan kosong agar AI mengaturnya secara dinamis mengikuti klimaks lagu.
+                        </p>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {STANDARD_MULTILINGUAL_SECTIONS.map((section) => {
+                            const availableLangs = [
+                              { key: 'auto', label: 'Otomatis (AI)' },
+                              { key: LANGUAGE_LABELS[primaryLanguage], label: `${LANGUAGE_LABELS[primaryLanguage]} (Utama)` },
+                              ...secondaryLanguages.map((l) => ({ key: LANGUAGE_LABELS[l], label: LANGUAGE_LABELS[l] }))
+                            ];
+                            return (
+                              <div key={section} className="p-2 bg-slate-900/60 rounded-xl border border-white/5">
+                                <span className="text-[10px] font-bold text-slate-300 block mb-1">[{section}]</span>
+                                <select
+                                  value={languageSectionMapping[section] || 'auto'}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setLanguageSectionMapping(prev => ({
+                                      ...prev,
+                                      [section]: val === 'auto' ? undefined : val
+                                    }));
+                                  }}
+                                  className="w-full bg-slate-950 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-accent"
+                                >
+                                  {availableLangs.map((l) => (
+                                    <option key={l.key} value={l.key}>{l.label}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* E & F. TRANSISI & PELAFALAN */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        {/* E. GAYA TRANSISI BAHASA */}
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">
+                            E. Gaya Transisi Bahasa (Transition Style)
+                          </label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {Object.entries(LANGUAGE_TRANSITION_STYLE_LABELS).map(([value, label]) => (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => setLanguageTransitionStyle(value as LanguageTransitionStyle)}
+                                className={`text-[10px] px-2.5 py-1.5 rounded-lg border transition-all ${
+                                  languageTransitionStyle === value
+                                    ? 'bg-violet-600/30 text-violet-300 border-violet-500/50 font-bold'
+                                    : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* F. KONTROL PELAFALAN & FONETIK */}
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">
+                            F. Kontrol Pelafalan & Fonetik (Pronunciation)
+                          </label>
+                          <div className="flex flex-wrap gap-1.5">
+                            {Object.entries(MULTILINGUAL_PRONUNCIATION_LABELS).map(([value, label]) => (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => setMultilingualPronunciation(value as MultilingualPronunciation)}
+                                className={`text-[10px] px-2.5 py-1.5 rounded-lg border transition-all ${
+                                  multilingualPronunciation === value
+                                    ? 'bg-blue-600/30 text-blue-300 border-blue-500/50 font-bold'
+                                    : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* G. KARAKTER BAHASA LIRIK */}
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">
+                          G. Karakter Bahasa Lirik (Lyrical Language Character)
+                        </label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {Object.entries(LYRICAL_LANGUAGE_CHARACTER_LABELS).map(([value, label]) => (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => setLyricalLanguageCharacter(value as LyricalLanguageCharacter)}
+                              className={`text-[10px] px-2.5 py-1.5 rounded-lg border transition-all ${
+                                lyricalLanguageCharacter === value
+                                  ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50 font-bold'
+                                  : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* H. MULTILINGUAL QUALITY ANALYZER BADGE */}
+                      <div className="p-3 bg-gradient-to-r from-violet-950/40 via-blue-950/30 to-slate-900/50 rounded-xl border border-violet-500/20 flex items-start gap-3">
+                        <div className="w-5 h-5 rounded-full bg-violet-500/20 text-violet-400 flex items-center justify-center shrink-0 mt-0.5">
+                          <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                        <div className="text-[11px] leading-relaxed">
+                          <span className="font-bold text-violet-300">Multilingual Rhyme & Flow Engine + 10-Point Quality Analyzer Otomatis Aktif: </span>
+                          <span className="text-slate-400">
+                            Setiap baris divalidasi secara real-time terhadap akurasi tata bahasa, rima silang (*cross-language rhyme*), eliminasi terjemahan kaku mesin, keselarasan suku kata vokal, dan kesinambungan emosi penutur asli.
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

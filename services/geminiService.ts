@@ -33,7 +33,19 @@ import {
   EMOTIONAL_RAP_DESCRIPTIONS,
   VocalGender,
   VOCAL_GENDER_LABELS,
-  GENRE_REMIX_CATEGORIES
+  GENRE_REMIX_CATEGORIES,
+  LanguageMixingPattern,
+  LANGUAGE_MIXING_PATTERN_LABELS,
+  LANGUAGE_MIXING_PATTERN_DESCRIPTIONS,
+  LanguageRatio,
+  LANGUAGE_RATIO_LABELS,
+  LanguageTransitionStyle,
+  LANGUAGE_TRANSITION_STYLE_LABELS,
+  MultilingualPronunciation,
+  MULTILINGUAL_PRONUNCIATION_LABELS,
+  LyricalLanguageCharacter,
+  LYRICAL_LANGUAGE_CHARACTER_LABELS,
+  LanguageSectionMapping
 } from "../types";
 
 import { buildAntiRepetitiveContext } from "./antiRepetitiveEngine";
@@ -502,7 +514,14 @@ export const generateLyricsAndPrompt = async (
   isVerseFlowOptimizerOn: boolean = false,
   customVocalGender: string = "",
   isRepetitiveChantOn: boolean = false,
-  customDuetDistribution: string = ""
+  customDuetDistribution: string = "",
+  languageMixingPattern: LanguageMixingPattern = LanguageMixingPattern.AI_DYNAMIC,
+  languageRatio: LanguageRatio = LanguageRatio.AI_BALANCED,
+  customLanguageRatio: string = "",
+  languageTransitionStyle: LanguageTransitionStyle = LanguageTransitionStyle.AI_AUTOMATIC,
+  multilingualPronunciation: MultilingualPronunciation = MultilingualPronunciation.AI_AUTOMATIC,
+  lyricalLanguageCharacter: LyricalLanguageCharacter = LyricalLanguageCharacter.AI_AUTOMATIC,
+  languageSectionMapping: LanguageSectionMapping = {}
 ): Promise<GenerationResponse> => {
   
   const styleLabel = (style === StyleOption.CUSTOM && customStyle && customStyle.trim()) 
@@ -701,9 +720,9 @@ export const generateLyricsAndPrompt = async (
     `}
 
     ${isMultilingualOn ? `
-    MULTILINGUAL INSTRUCTIONS (CRITICAL):
+    MULTILINGUAL INSTRUCTIONS (CRITICAL): ENGINE & QUALITY SPECIFICATION:
     - Primary Language: ${LANGUAGE_LABELS[primaryLanguage]}
-    - Secondary Language(s): ${secondaryLanguages.map(l => LANGUAGE_LABELS[l]).join(', ')}
+    - Secondary Language(s): ${secondaryLanguages.map(l => LANGUAGE_LABELS[l]).join(', ') || 'AI Curated Hybrid'}
     - Delivery Type: ${MULTILINGUAL_TYPE_LABELS[multilingualType]}
     - Stylistic Direction:
       ${multilingualType === MultilingualType.MELODIC_RAP ? 'Blending rap and singing, highly emotional and modern with a strong melodic hook. Code-switch smoothly.' : ''}
@@ -714,6 +733,63 @@ export const generateLyricsAndPrompt = async (
       ${multilingualType === MultilingualType.CLOUD_RAP ? 'Dreamy and atmospheric rap, airy vocals, heavily processed feel (reverb/delay), ethereal vibe.' : ''}
       ${multilingualType === MultilingualType.RAP ? 'Traditional rhythmic rap flow with aggressive language mixing.' : ''}
       ${multilingualType === MultilingualType.NORMAL ? 'Standard singing delivery with natural language transitions.' : ''}
+
+    A. LANGUAGE MIXING PATTERN:
+    - Mode: ${LANGUAGE_MIXING_PATTERN_LABELS[languageMixingPattern]} (${languageMixingPattern})
+    - Execution Directive:
+      ${languageMixingPattern === LanguageMixingPattern.LINE_SWITCHING ? 'Switch languages seamlessly between consecutive lines within stanzas, creating an intricate cross-lingual dialogue or rhyming structure.' : ''}
+      ${languageMixingPattern === LanguageMixingPattern.VERSE_SWITCHING ? 'Keep each verse/stanza completely unified in one designated language before transitioning to another language in the subsequent stanza.' : ''}
+      ${languageMixingPattern === LanguageMixingPattern.CODE_SWITCHING ? 'Execute natural conversational code-switching within phrases, mirroring how fluent bilingual speakers communicate authentically.' : ''}
+      ${languageMixingPattern === LanguageMixingPattern.DOMINANT_INSERT ? 'Keep the primary language as the strong anchor (75%+), punctuating hooks, ad-libs, and climatic phrases with evocative secondary language terms.' : ''}
+      ${languageMixingPattern === LanguageMixingPattern.SECTION_SWITCHING ? 'Map distinct song sections to distinct languages (e.g., Verses in Primary, Chorus in Secondary for universal singability).' : ''}
+      ${languageMixingPattern === LanguageMixingPattern.AI_DYNAMIC ? 'Dynamically blend languages based on narrative tension, genre conventions, and musical phrasing. Prioritize emotional resonance.' : ''}
+
+    B. LANGUAGE RATIO & COMPOSITION TARGET:
+    - Target Ratio: ${LANGUAGE_RATIO_LABELS[languageRatio]} ${languageRatio === LanguageRatio.CUSTOM && customLanguageRatio ? `(Custom Target: ${customLanguageRatio})` : ''}
+    - Rule: Treat this ratio as an overall artistic compositional target across the entire song. NEVER force awkward filler words or mechanical literalism solely to satisfy mathematics; maintain natural poetry.
+
+    C. SONG SECTION LANGUAGE MAPPING:
+    ${Object.keys(languageSectionMapping).length > 0 ? `
+    - Explicit Section Language Allocations:
+      ${Object.entries(languageSectionMapping).filter(([_, lang]) => lang && lang !== 'auto').map(([section, lang]) => `• [${section}]: ${lang}`).join('\n      ')}
+    - For sections marked as automatic or unassigned, AI will intelligently assign the most musically suitable language.
+    ` : '- AI Dynamic Section Mapping: Assign languages to song sections to maximize emotional arc and climax.'}
+
+    D. MULTILINGUAL RHYME & FLOW ENGINE:
+    - Cross-Language Rhyme & Meter: Ensure terminal syllables and internal rhymes resonate musically across language boundaries (e.g. English-Indonesian assonance).
+    - Syllable Balance & Cadence: Balance syllable counts per bar so the melodic rhythm and breath points feel effortless when sung or rapped.
+    - Natural Phrasing: Under NO circumstances produce stiff, machine-translated syntax ("translationese"). Write as an accomplished native lyricist in both languages.
+
+    E. LANGUAGE TRANSITION STYLE:
+    - Style: ${LANGUAGE_TRANSITION_STYLE_LABELS[languageTransitionStyle]}
+    - Transition Directive:
+      ${languageTransitionStyle === LanguageTransitionStyle.SMOOTH ? 'Ensure language transitions are silky smooth, connecting thought to thought without jarring syntactic jumps.' : ''}
+      ${languageTransitionStyle === LanguageTransitionStyle.RHYTHMIC ? 'Time language transitions strictly on musical downbeats or metric syncopations for punchy rhythmic impact.' : ''}
+      ${languageTransitionStyle === LanguageTransitionStyle.EMOTIONAL ? 'Trigger language transitions at peak emotional realizations, confessions, or chorus hooks.' : ''}
+      ${languageTransitionStyle === LanguageTransitionStyle.ALTERNATING ? 'Alternate languages in a predictable, satisfying call-and-response rhythm.' : ''}
+      ${languageTransitionStyle === LanguageTransitionStyle.CREATIVE ? 'Use bold, artistic transitions that elevate the song\'s modern stylistic identity.' : ''}
+      ${languageTransitionStyle === LanguageTransitionStyle.AI_AUTOMATIC ? 'Select the optimal transition style tailored to the tempo and mood of the song.' : ''}
+
+    F. PRONUNCIATION & PHONETIC CONTROL:
+    - Pronunciation Profile: ${MULTILINGUAL_PRONUNCIATION_LABELS[multilingualPronunciation]}
+    - Singability Mandate: Select words whose phonemes and open vowel sounds sit naturally in vocal singing registers. Preserve authentic native spellings.
+
+    G. LYRICAL LANGUAGE CHARACTER:
+    - Lyrical Character: ${LYRICAL_LANGUAGE_CHARACTER_LABELS[lyricalLanguageCharacter]}
+    - Tone Mandate: Embody the cultural idioms, metaphorical nuances, and authentic vernacular of each chosen language.
+
+    H. MULTILINGUAL QUALITY ANALYZER (PRE-OUTPUT MANDATORY VERIFICATION):
+    - Before outputting, you MUST rigorously review the lyrics against these 10 criteria:
+      1. Language Accuracy & Natural Collocations.
+      2. Authentic Grammar & Word Choice.
+      3. Zero Translation Artifacts (No robotic word-for-word translations).
+      4. Cross-Lingual Rhyme & Harmonic Continuity.
+      5. Breath & Syllable Flow Compatibility.
+      6. Vocal Singability & Phonetic Openness.
+      7. Adherence to Language Target Composition.
+      8. Cultural Appropriateness & Nuance.
+      9. Semantic Coherence & Narrative Progression across languages.
+      10. Emotional Delivery & Authenticity.
     ` : ''}
 
     ${isEmotionalRapOn ? `

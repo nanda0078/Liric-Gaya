@@ -152,6 +152,123 @@ export const EMOTIONAL_RAP_DESCRIPTIONS: Record<EmotionalRapVariant, string> = {
   [EmotionalRapVariant.WAVE]: 'Mempercepat secara bertahap lalu mereda, alur penceritaan yang alami.'
 };
 
+// ==========================================
+// ENHANCED MULTILINGUAL ENUMS & CONFIGURATIONS
+// ==========================================
+
+export enum LanguageMixingPattern {
+  AI_DYNAMIC = 'ai_dynamic',
+  LINE_SWITCHING = 'line_switching',
+  VERSE_SWITCHING = 'verse_switching',
+  CODE_SWITCHING = 'code_switching',
+  DOMINANT_INSERT = 'dominant_insert',
+  SECTION_SWITCHING = 'section_switching'
+}
+
+export const LANGUAGE_MIXING_PATTERN_LABELS: Record<LanguageMixingPattern, string> = {
+  [LanguageMixingPattern.AI_DYNAMIC]: 'Otomatis (AI Dynamic Mixing)',
+  [LanguageMixingPattern.LINE_SWITCHING]: 'Per Baris (Line Switching)',
+  [LanguageMixingPattern.VERSE_SWITCHING]: 'Per Bait (Verse Switching)',
+  [LanguageMixingPattern.CODE_SWITCHING]: 'Campuran Natural (Code Switching)',
+  [LanguageMixingPattern.DOMINANT_INSERT]: 'Bahasa Dominan + Sisipan',
+  [LanguageMixingPattern.SECTION_SWITCHING]: 'Per Bagian Lagu (Section Switching)'
+};
+
+export const LANGUAGE_MIXING_PATTERN_DESCRIPTIONS: Record<LanguageMixingPattern, string> = {
+  [LanguageMixingPattern.AI_DYNAMIC]: 'AI menentukan pola transisi terbaik secara musikal berdasarkan genre, emosi, dan tema lagu.',
+  [LanguageMixingPattern.LINE_SWITCHING]: 'Pergantian bahasa antar-baris lirik dalam satu bait yang harmonis.',
+  [LanguageMixingPattern.VERSE_SWITCHING]: 'Satu bait utuh menggunakan satu bahasa, bait berikutnya berganti bahasa.',
+  [LanguageMixingPattern.CODE_SWITCHING]: 'Pencampuran kata/frasa secara luwes & spontan seperti penutur bilingual asli.',
+  [LanguageMixingPattern.DOMINANT_INSERT]: 'Bahasa utama menguasai lirik, disisipi hook/punchline bermakna dari bahasa kedua.',
+  [LanguageMixingPattern.SECTION_SWITCHING]: 'Pergantian bahasa teratur mengikuti bagian struktur lagu (misal Verse: ID, Chorus: EN).'
+};
+
+export enum LanguageRatio {
+  AI_BALANCED = 'ai_balanced',
+  RATIO_70_30 = '70_30',
+  RATIO_50_50 = '50_50',
+  RATIO_30_70 = '30_70',
+  CUSTOM = 'custom'
+}
+
+export const LANGUAGE_RATIO_LABELS: Record<LanguageRatio, string> = {
+  [LanguageRatio.AI_BALANCED]: 'Otomatis (AI Balanced)',
+  [LanguageRatio.RATIO_70_30]: 'Utama 70% : Campuran 30%',
+  [LanguageRatio.RATIO_50_50]: 'Seimbang 50% : 50%',
+  [LanguageRatio.RATIO_30_70]: 'Utama 30% : Campuran 70%',
+  [LanguageRatio.CUSTOM]: 'Kustom Manual'
+};
+
+export enum LanguageTransitionStyle {
+  AI_AUTOMATIC = 'ai_automatic',
+  SMOOTH = 'smooth',
+  RHYTHMIC = 'rhythmic',
+  EMOTIONAL = 'emotional',
+  ALTERNATING = 'alternating',
+  CREATIVE = 'creative'
+}
+
+export const LANGUAGE_TRANSITION_STYLE_LABELS: Record<LanguageTransitionStyle, string> = {
+  [LanguageTransitionStyle.AI_AUTOMATIC]: 'Otomatis (AI Automatic)',
+  [LanguageTransitionStyle.SMOOTH]: 'Smooth Transition (Halus & Mengalir)',
+  [LanguageTransitionStyle.RHYTHMIC]: 'Rhythmic Transition (Mengikuti Ketukan)',
+  [LanguageTransitionStyle.EMOTIONAL]: 'Emotional Transition (Mengikuti Emosi)',
+  [LanguageTransitionStyle.ALTERNATING]: 'Alternating Language (Bergantian Teratur)',
+  [LanguageTransitionStyle.CREATIVE]: 'Creative Switching (Perpindahan Kreatif)'
+};
+
+export enum MultilingualPronunciation {
+  AI_AUTOMATIC = 'ai_automatic',
+  NATIVE = 'native',
+  NATURAL = 'natural',
+  CLEAR_DICTION = 'clear_diction',
+  PHONETIC_FRIENDLY = 'phonetic_friendly',
+  PRESERVE_ORIGINAL = 'preserve_original'
+}
+
+export const MULTILINGUAL_PRONUNCIATION_LABELS: Record<MultilingualPronunciation, string> = {
+  [MultilingualPronunciation.AI_AUTOMATIC]: 'Otomatis (AI / Phonetic-Friendly)',
+  [MultilingualPronunciation.NATIVE]: 'Native Pronunciation (Aksen Asli)',
+  [MultilingualPronunciation.NATURAL]: 'Natural Accent (Aksen Alami)',
+  [MultilingualPronunciation.CLEAR_DICTION]: 'Clear Diction (Artikulasi Jernih)',
+  [MultilingualPronunciation.PHONETIC_FRIENDLY]: 'Phonetic-Friendly (Mudah Dinyanyikan)',
+  [MultilingualPronunciation.PRESERVE_ORIGINAL]: 'Preserve Original Words (Pertahankan Kata Asli)'
+};
+
+export enum LyricalLanguageCharacter {
+  AI_AUTOMATIC = 'ai_automatic',
+  NATIVE_NATURAL = 'native_natural',
+  MODERN_CASUAL = 'modern_casual',
+  POETIC_METAPHORICAL = 'poetic_metaphorical',
+  ROMANTIC_EXPRESSIVE = 'romantic_expressive',
+  SLANG_URBAN = 'slang_urban',
+  CULTURAL_AUTHENTICITY = 'cultural_authenticity'
+}
+
+export const LYRICAL_LANGUAGE_CHARACTER_LABELS: Record<LyricalLanguageCharacter, string> = {
+  [LyricalLanguageCharacter.AI_AUTOMATIC]: 'Otomatis (AI Automatic)',
+  [LyricalLanguageCharacter.NATIVE_NATURAL]: 'Native & Natural (Otentik Penutur Asli)',
+  [LyricalLanguageCharacter.MODERN_CASUAL]: 'Modern & Casual (Santai & Kekinian)',
+  [LyricalLanguageCharacter.POETIC_METAPHORICAL]: 'Poetic & Metaphorical (Puitis & Metaforis)',
+  [LyricalLanguageCharacter.ROMANTIC_EXPRESSIVE]: 'Romantic & Expressive (Romantis & Emosional)',
+  [LyricalLanguageCharacter.SLANG_URBAN]: 'Slang & Urban (Bahasa Jalanan / Gaul)',
+  [LyricalLanguageCharacter.CULTURAL_AUTHENTICITY]: 'Cultural Authenticity (Kekhasan Budaya)'
+};
+
+export const STANDARD_MULTILINGUAL_SECTIONS = [
+  'Intro',
+  'Verse 1',
+  'Pre-Chorus',
+  'Chorus',
+  'Verse 2',
+  'Bridge',
+  'Final Chorus',
+  'Outro'
+] as const;
+
+export type MultilingualSectionName = typeof STANDARD_MULTILINGUAL_SECTIONS[number];
+export type LanguageSectionMapping = Partial<Record<MultilingualSectionName, string>>;
+
 export interface GenerationResponse {
   songTitle: string;
   modifiedLyrics: string;
