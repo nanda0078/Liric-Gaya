@@ -1,7 +1,35 @@
 
 export const APP_NAME = 'SUNO Liric Maker';
-export const APP_VERSION = 'V1.0';
+export const APP_VERSION = 'V1.1';
 export const APP_FULL_TITLE = `${APP_NAME} ${APP_VERSION}`;
+
+export interface DuetDistributionPreset {
+  id: string;
+  name: string;
+  description: string;
+  distributionText: string;
+}
+
+export const DUET_DISTRIBUTION_PRESETS: DuetDistributionPreset[] = [
+  {
+    id: 'standard',
+    name: 'Standard Duet',
+    description: 'Verse 1 (A), Verse 2 (B), Chorus (Bersama)',
+    distributionText: 'Verse 1: Penyanyi A | Verse 2: Penyanyi B | Pre-Chorus: Dialog Bergantian | Chorus: Duet Harmoni Bersama | Bridge: Sahut-sahutan A & B | Outro: Duet Harmoni'
+  },
+  {
+    id: 'alternating',
+    name: 'Alternating Verses',
+    description: 'Tiap bait bergantian A dan B',
+    distributionText: 'Verse 1: Penyanyi A | Pre-Chorus 1: Penyanyi B | Chorus 1: Duet Bersama | Verse 2: Penyanyi B | Pre-Chorus 2: Penyanyi A | Chorus 2: Duet Bersama | Bridge: Dialog Cepat | Outro: Duet Harmoni'
+  },
+  {
+    id: 'call_response',
+    name: 'Call & Response',
+    description: 'Penyanyi A memimpin, Penyanyi B merespons',
+    distributionText: 'Verse: Penyanyi A (Lead) direspons Penyanyi B | Pre-Chorus: Harmoni Bersama | Chorus: Duet Bersama Penuh Tenaga | Bridge: Penyanyi B Solo lalu disambung A | Outro: Sahut-sahutan'
+  }
+];
 
 export enum StyleOption {
   PUITIS = 'puitis',

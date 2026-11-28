@@ -39,7 +39,8 @@ import {
   EMOTIONAL_RAP_LABELS,
   EMOTIONAL_RAP_DESCRIPTIONS,
   VocalGender,
-  VOCAL_GENDER_LABELS
+  VOCAL_GENDER_LABELS,
+  DUET_DISTRIBUTION_PRESETS
 } from './types';
 import { 
   generateLyricsAndPrompt, 
@@ -1382,11 +1383,40 @@ export default function App() {
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-400 leading-relaxed bg-black/20 p-2.5 rounded-lg border border-white/5">
-                      <span className="font-semibold text-slate-300">Otomatis:</span> Verse 1 (Penyanyi A) • Verse 2 (Penyanyi B) • Pre-Chorus (Dialog Bergantian) • Chorus (Duet Harmoni).
+                      <span className="font-semibold text-slate-300">Default Otomatis:</span> Verse 1 (Penyanyi A) • Verse 2 (Penyanyi B) • Pre-Chorus (Dialog Bergantian) • Chorus (Duet Harmoni).
                     </div>
                     <div>
+                      <span className="text-[11px] font-medium text-slate-300 block mb-1.5">
+                        Pilih Template Alokasi Cepat:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5 mb-2.5">
+                        {DUET_DISTRIBUTION_PRESETS.map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setCustomDuetDistribution(preset.distributionText)}
+                            className={`text-[10px] px-2.5 py-1 rounded-lg border transition-all ${
+                              customDuetDistribution === preset.distributionText
+                                ? 'bg-violet-600/30 text-violet-300 border-violet-500/50 font-bold'
+                                : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
+                            }`}
+                            title={preset.description}
+                          >
+                            {preset.name}
+                          </button>
+                        ))}
+                        {customDuetDistribution && (
+                          <button
+                            type="button"
+                            onClick={() => setCustomDuetDistribution('')}
+                            className="text-[10px] px-2 py-1 rounded-lg text-slate-500 hover:text-red-400 transition-colors"
+                          >
+                            Reset ke Otomatis
+                          </button>
+                        )}
+                      </div>
                       <label className="text-[11px] font-medium text-slate-300 block mb-1">
-                        Kustomisasi Pembagian Per Bagian (Opsional):
+                        Kustomisasi Pembagian Per Bagian (Manual/Terlindungi):
                       </label>
                       <input
                         type="text"
