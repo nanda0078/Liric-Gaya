@@ -554,7 +554,7 @@ export default function App() {
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">Modul Input Lirik AI</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">SUNO Liric Maker</h1>
             <p className="text-xs text-slate-400">Ditenagai oleh Gemini 3 Flash & Pro</p>
           </div>
         </div>

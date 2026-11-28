@@ -1,5 +1,5 @@
 {
-  "name": "Remix Suno Music Maker",
+  "name": "SUNO Liric Maker",
   "description": "A sophisticated lyric modification and music prompt generation tool powered by Google Gemini, featuring a glassmorphism UI.",
   "requestFramePermissions": []
 }

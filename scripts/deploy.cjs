@@ -7,7 +7,7 @@ const distDir = path.join(rootDir, 'dist');
 const tempDistDir = path.join(require('os').tmpdir(), 'suno_maker_gh_dist_' + Date.now());
 
 console.log('========================================');
-console.log('  MODUL INPUT LIRIK AI - DEPLOY GH-PAGES ');
+console.log('  SUNO LIRIC MAKER - DEPLOY GH-PAGES ');
 console.log('========================================');
 
 // 1. Build dist
