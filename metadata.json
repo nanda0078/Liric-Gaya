@@ -1,5 +1,5 @@
 {
-  "name": "SUNO Liric Maker",
+  "name": "SUNO Liric Maker V1.0",
   "description": "A sophisticated lyric modification and music prompt generation tool powered by Google Gemini, featuring a glassmorphism UI.",
   "requestFramePermissions": []
 }

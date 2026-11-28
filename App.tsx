@@ -4,6 +4,7 @@ import { Button } from './components/Button';
 import { Toggle } from './components/Toggle';
 import { InstrumentChip } from './components/InstrumentChip';
 import { 
+  APP_FULL_TITLE,
   StyleOption, 
   STYLE_LABELS, 
   LanguageOption,
@@ -162,6 +163,7 @@ export default function App() {
   const [isApiKeySaved, setIsApiKeySaved] = useState(false);
 
   useEffect(() => {
+    document.title = APP_FULL_TITLE;
     const currentKey = getActiveApiKey();
     if (currentKey && currentKey !== 'PLACEHOLDER_API_KEY') {
       setApiKey(currentKey);
@@ -620,7 +622,7 @@ export default function App() {
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-white tracking-tight">SUNO Liric Maker</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">{APP_FULL_TITLE}</h1>
             <p className="text-xs text-slate-400">Ditenagai oleh Gemini 3 Flash & Pro</p>
           </div>
         </div>

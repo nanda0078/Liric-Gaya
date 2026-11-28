@@ -1,4 +1,8 @@
 
+export const APP_NAME = 'SUNO Liric Maker';
+export const APP_VERSION = 'V1.0';
+export const APP_FULL_TITLE = `${APP_NAME} ${APP_VERSION}`;
+
 export enum StyleOption {
   PUITIS = 'puitis',
   POP = 'pop',
