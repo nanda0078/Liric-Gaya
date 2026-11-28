@@ -147,6 +147,7 @@ export default function App() {
   const [selectedInstruments, setSelectedInstruments] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [extractionSuccess, setExtractionSuccess] = useState<string | null>(null);
   const [result, setResult] = useState<GenerationResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -324,6 +325,7 @@ export default function App() {
     if (fileInputRef.current) fileInputRef.current.value = '';
     setYoutubeUrl('');
     setAnalysisKeywords([]);
+    setExtractionSuccess(null);
   };
 
   const handleAnalyzeAudio = async () => {
@@ -337,6 +339,7 @@ export default function App() {
       if (lyrics) setOriginalLyrics(lyrics);
       if (structure) setSongStructure(structure);
       if (analysis.keywords) setAnalysisKeywords(analysis.keywords);
+      setExtractionSuccess("Lirik lagu lengkap & struktur berhasil diekstrak dan ditempatkan pada form!");
       
       if (analysis.maleVocalCharacter) {
         setIsMaleVocalTypeOn(true);
@@ -369,6 +372,7 @@ export default function App() {
       if (lyrics) setOriginalLyrics(lyrics);
       if (structure) setSongStructure(structure);
       if (analysis.keywords) setAnalysisKeywords(analysis.keywords);
+      setExtractionSuccess("Lirik lagu lengkap & struktur berhasil diekstrak dan ditempatkan pada form!");
 
       if (analysis.maleVocalCharacter) {
         setIsMaleVocalTypeOn(true);
@@ -471,6 +475,7 @@ export default function App() {
     setNegativePrompt('');
     setResult(null);
     setError(null);
+    setExtractionSuccess(null);
     setVariationHistory([]);
     setVariationError(null);
     setIsGeneratingVariation(false);
@@ -853,6 +858,17 @@ export default function App() {
                          >
                            Ambil Lirik & Struktur dari Berkas
                          </Button>
+                         {extractionSuccess && (
+                           <div className="mt-3 p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs flex items-center justify-between animate-in fade-in">
+                             <div className="flex items-center gap-2">
+                               <svg className="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                               </svg>
+                               <span>{extractionSuccess}</span>
+                             </div>
+                             <button onClick={() => setExtractionSuccess(null)} className="text-emerald-400 hover:text-emerald-200 font-bold ml-2">✕</button>
+                           </div>
+                         )}
                       </div>
                     )}
                   </div>

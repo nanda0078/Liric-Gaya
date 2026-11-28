@@ -189,7 +189,10 @@ const analysisSchema = {
       },
       required: ["instrumental", "reverb_wet"]
     },
-    lyrics: { type: Type.STRING, description: "Verbatim, accurate transcription of the lyrics from the audio/source." },
+    lyrics: { 
+      type: Type.STRING, 
+      description: "Complete, unabridged verbatim transcription of the entire song from the first second to the final second, organized strictly under chronological section headers like [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Pre-Chorus], [Chorus], [Bridge], [Solo / Interlude], [Chorus], [Outro]. NEVER truncate, summarize, or omit repeated choruses. Transcribe all heard lyrics word-for-word exactly without omitting anything." 
+    },
     keywords: { 
       type: Type.ARRAY, 
       items: { type: Type.STRING }, 
@@ -208,22 +211,53 @@ export const analyzeAudioStyle = async (
   audioData: { data: string; mimeType: string }
 ): Promise<{ analysis: AudioAnalysisResult; lyrics: string; structure: string }> => {
   const prompt = `
-    Analyze the uploaded audio clip to extract detailed musical information and transcribe the lyrics accurately.
+    Analyze the uploaded audio track with maximum precision to perform an exhaustive, 100% complete lyric transcription and musical structure analysis:
     
-    1. **LYRICS TRANSCRIPTION (MANDATORY)**:
-       - Transcribe the lyrics EXACTLY as heard in the audio.
-       - If the audio is instrumental, set lyrics to "Instrumental".
+    1. **100% EXHAUSTIVE, VERBATIM FULL LYRICS TRANSCRIPTION (ABSOLUTE MANDATE)**:
+       - Transcribe the ENTIRE song lyrics from the very first vocalized second to the final second of the audio track.
+       - ZERO OMISSIONS: Do NOT omit, skip, drop, summarize, or truncate a single line, phrase, or section of the lyrics.
+       - REPEATED CHORUSES & HOOKS: Every single time a Chorus, Pre-Chorus, Hook, or Refrain is sung in the audio, you MUST transcribe its complete lines in full. NEVER write "(Chorus repeats)", "(Repeat Chorus)", or "...".
+       - CHRONOLOGICAL SECTIONAL HEADERS: Organize the complete lyrics by embedding standard section header tags strictly in the order they occur:
+         [Intro]
+         (if instrumental intro, state "(Instrumental)" or transcribe intro vocalization/ad-lib)
+         [Verse 1]
+         (exact lyrics sung)
+         [Pre-Chorus]
+         (exact lyrics sung)
+         [Chorus]
+         (exact lyrics sung)
+         [Verse 2]
+         (exact lyrics sung)
+         [Pre-Chorus]
+         (exact lyrics sung)
+         [Chorus]
+         (exact lyrics sung)
+         [Bridge]
+         (exact lyrics sung)
+         [Interlude / Solo]
+         (Instrumental break)
+         [Chorus]
+         (exact lyrics sung)
+         [Outro]
+         (exact lyrics sung or vocal fade)
+       - STRICT VERBATIM FIDELITY: Maintain the artist's original words, grammar, slang, and dialect exactly. NEVER invent new lyrics, never alter words, and never assume or hallucinate parts not clearly heard in the audio.
+       - If the audio is 100% instrumental with no singing, set 'lyrics' to "[Instrumental Track - No Vocals]".
 
-    2. **LYRICAL KEYWORDS**: Extract EXACTLY 10 keywords that capture the story, theme, and emotion of the lyrics.
+    2. **CHRONOLOGICAL SONG STRUCTURE (EXACT ROADMAP)**:
+       - Identify and list the complete sequence of all song sections heard in the audio from start to finish.
+       - Format as a sequential chain: e.g. "Intro - Verse 1 - Pre-Chorus - Chorus - Verse 2 - Pre-Chorus - Chorus - Bridge - Chorus - Outro".
 
-    3. **VOCAL CHARACTER CAPTURE (CRITICAL)**:
-       - Detect all active voices and their genders.
-       - For MALE VOCALS: Describe tone, range, and emotional delivery.
-       - For FEMALE VOCALS: Describe tone, range, and emotional delivery.
+    3. **LYRICAL KEYWORDS**:
+       - Extract EXACTLY 10 descriptive keywords that capture the story, theme, imagery, and emotional core of the lyrics.
 
-    4. **MUSIC ANALYSIS**: Full breakdown of instrumentation, tempo, key, and structure.
+    4. **VOCAL CHARACTER CAPTURE**:
+       - Detect all active voices and their vocal types.
+       - For MALE VOCALS: Describe timbre, pitch range (Bass/Baritone/Tenor/Countertenor), dynamic weight, and emotional delivery.
+       - For FEMALE VOCALS: Describe timbre, pitch range (Alto/Mezzo-Soprano/Soprano), dynamic weight, and emotional delivery.
 
-    5. **PROMPT GENERATION**: A professional multi-section music generation prompt in the style of high-end studio analysis.
+    5. **FULL MUSICAL ANALYSIS & PROMPT GENERATION**:
+       - Full breakdown of genre, tempo (BPM), key, time signature, feel, instrumentation details, dynamic control, and reverb/mixing space.
+       - Professional multi-section narrative prompt for Suno AI studio generation.
 
     Format the response strictly using the provided JSON schema.
   `;
@@ -240,7 +274,8 @@ export const analyzeAudioStyle = async (
       },
       config: {
         responseMimeType: "application/json",
-        responseSchema: analysisSchema
+        responseSchema: analysisSchema,
+        systemInstruction: `You are an elite music transcriber, audio engineer, and musicologist. Your primary mission is to listen to the uploaded audio file and perform an exhaustive, 100% complete verbatim transcription of the lyrics from the very first second to the final second. You must identify every musical section in chronological order ([Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Pre-Chorus], [Chorus], [Bridge], [Solo / Interlude], [Chorus], [Outro]) and place the verbatim transcribed lyrics under their respective section tags. You must NEVER summarize, NEVER omit repeated lines or choruses, NEVER hallucinate unheard words, and NEVER alter the artist's spoken/sung words.`
       }
     });
     
@@ -264,11 +299,17 @@ export const analyzeYouTubeLink = async (
     Analyze the song at this YouTube URL: ${url}. 
     Use Google Search to find professional musical analysis, genre, tempo (BPM), key, instruments used, and lyrical content.
     
-    1. **LYRICS TRANSCRIPTION**: Find and provide full, accurate lyrics.
-    2. **LYRICAL KEYWORDS**: Find 10 keywords representing the theme of the lyrics.
-    3. **VOCAL CHARACTER**: Detailed description of the singer's vocal character.
-    4. **MUSIC ANALYSIS**: Full technical breakdown.
-    5. **PROMPT GENERATION**: Professional multi-section narrative prompt.
+    1. **100% FULL VERBATIM LYRICS WITH STRUCTURE**:
+       - Provide the complete, unabridged lyrics from the opening line to the outro, organized under chronological section headers like [Intro], [Verse 1], [Pre-Chorus], [Chorus], [Verse 2], [Bridge], [Chorus], [Outro].
+       - Transcribe all repeated choruses in full; do NOT summarize with "(Chorus repeats)" or "...".
+       - Preserve the artist's original words without modification.
+
+    2. **CHRONOLOGICAL SONG STRUCTURE**:
+       - Sequential roadmap of all sections: e.g. "Intro - Verse 1 - Pre-Chorus - Chorus - Verse 2 - Pre-Chorus - Chorus - Bridge - Chorus - Outro".
+
+    3. **LYRICAL KEYWORDS**: Find 10 keywords representing the theme and emotional core of the lyrics.
+    4. **VOCAL CHARACTER**: Detailed description of the singer's vocal character, range, and tone.
+    5. **MUSIC ANALYSIS & PROMPT**: Full technical breakdown and professional studio narrative prompt for Suno AI.
 
     Format the response strictly using the provided JSON schema.
   `;
@@ -281,7 +322,8 @@ export const analyzeYouTubeLink = async (
       config: {
         tools: [{ googleSearch: {} }],
         responseMimeType: "application/json",
-        responseSchema: analysisSchema
+        responseSchema: analysisSchema,
+        systemInstruction: `You are an elite musicologist and lyric researcher. Retrieve and output the 100% complete, unabridged original lyrics of the song with full chronological section tags ([Verse 1], [Chorus], etc.). Never summarize repeated choruses; write out every line in full.`
       }
     });
     
