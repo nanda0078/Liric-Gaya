@@ -120,6 +120,7 @@ export default function App() {
   // Vocal Formation State
   const [isVocalFormationOn, setIsVocalFormationOn] = useState(false);
   const [selectedVocalFormation, setSelectedVocalFormation] = useState<VocalFormation>(VocalFormation.SOLO_MALE);
+  const [customDuetDistribution, setCustomDuetDistribution] = useState('');
 
   // Vocal Layering State
   const [isHarmoniesOn, setIsHarmoniesOn] = useState(false);
@@ -449,7 +450,8 @@ export default function App() {
         isHumanTouchOn,
         isVerseFlowOptimizerOn,
         customVocalGender,
-        isRepetitiveChantOn
+        isRepetitiveChantOn,
+        customDuetDistribution
       );
       setResult(data);
       if (data && data.modifiedLyrics) {
@@ -505,6 +507,7 @@ export default function App() {
     setCustomFemaleVocalType('');
     setIsVocalFormationOn(false);
     setSelectedVocalFormation(VocalFormation.SOLO_MALE);
+    setCustomDuetDistribution('');
     setIsKeepOriginalLyricsOn(false);
     setIsMultilingualOn(false);
     setMultilingualType(MultilingualType.NORMAL);
@@ -1345,12 +1348,38 @@ export default function App() {
                 </div>
                 <Toggle checked={isVocalFormationOn} onChange={setIsVocalFormationOn} />
               </div>
-              <div className={`transition-all duration-300 ease-in-out overflow-hidden ${isVocalFormationOn ? 'max-h-[300px] mt-4 opacity-100' : 'max-h-0 opacity-0'}`}>
+              <div className={`transition-all duration-300 ease-in-out overflow-hidden ${isVocalFormationOn ? 'max-h-[600px] mt-4 opacity-100' : 'max-h-0 opacity-0'}`}>
                 <div className="pt-3 border-t border-white/5 flex flex-wrap gap-2">
                   {Object.entries(VOCAL_FORMATION_LABELS).map(([value, label]) => (
                     <InstrumentChip key={value} label={label} selected={selectedVocalFormation === value} onClick={() => setSelectedVocalFormation(value as VocalFormation)} />
                   ))}
                 </div>
+
+                {(selectedVocalFormation === VocalFormation.DUET_MALE_FEMALE || selectedVocalFormation === VocalFormation.DUET_MALE_MALE || selectedVocalFormation === VocalFormation.DUET_FEMALE_FEMALE) && (
+                  <div className="mt-4 p-3 bg-white/5 border border-white/10 rounded-xl space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-violet-400 uppercase tracking-wider">Arsitektur Duet (Auto + Manual)</span>
+                      <span className="text-[10px] text-slate-400 bg-white/5 px-2 py-0.5 rounded border border-white/5 font-mono">
+                        {selectedVocalFormation === VocalFormation.DUET_MALE_FEMALE ? 'Penyanyi A (Pria) & B (Wanita)' : selectedVocalFormation === VocalFormation.DUET_MALE_MALE ? 'Penyanyi A & B (Pria)' : 'Penyanyi A & B (Wanita)'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 leading-relaxed bg-black/20 p-2.5 rounded-lg border border-white/5">
+                      <span className="font-semibold text-slate-300">Otomatis:</span> Verse 1 (Penyanyi A) • Verse 2 (Penyanyi B) • Pre-Chorus (Dialog Bergantian) • Chorus (Duet Harmoni).
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-medium text-slate-300 block mb-1">
+                        Kustomisasi Pembagian Per Bagian (Opsional):
+                      </label>
+                      <input
+                        type="text"
+                        value={customDuetDistribution}
+                        onChange={(e) => setCustomDuetDistribution(e.target.value)}
+                        placeholder="Contoh: Verse 1 (A), Verse 2 (B), Chorus (Duet Bersama)..."
+                        className="w-full bg-slate-950/60 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-accent"
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

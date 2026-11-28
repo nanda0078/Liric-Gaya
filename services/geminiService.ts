@@ -459,7 +459,8 @@ export const generateLyricsAndPrompt = async (
   isHumanTouchOn: boolean = true,
   isVerseFlowOptimizerOn: boolean = false,
   customVocalGender: string = "",
-  isRepetitiveChantOn: boolean = false
+  isRepetitiveChantOn: boolean = false,
+  customDuetDistribution: string = ""
 ): Promise<GenerationResponse> => {
   
   const styleLabel = (style === StyleOption.CUSTOM && customStyle && customStyle.trim()) 
@@ -471,29 +472,198 @@ export const generateLyricsAndPrompt = async (
     : LANGUAGE_LABELS[language];
     
   let userPrompt = `
-    Act as a professional music producer and director. Create a high-fidelity music generation prompt based on the following:
-    Style: ${styleLabel}
-    Language Configuration: ${isMultilingualOn ? 'MULTILINGUAL BLENDING' : languageLabel}
-    Instruments: ${instruments.join(', ')}
-    Structure: ${songStructure || "Standard Song Structure"}
-    Negative Constraints: ${negativePrompt || "None"}
-    Remix Flavor: ${genreRemixes.join(', ')}
-    
-    VOCAL CHARACTERISTICS:
-    - Formation: ${isVocalFormationOn ? VOCAL_FORMATION_LABELS[vocalFormation] : 'Solo'}
+    Act as an elite world-class music producer, lyricist, and director. Create a high-fidelity music generation prompt and refined lyrics based on the following complete configuration:
+
+    SONG BASELINE:
+    - Primary Style/Genre: ${styleLabel}
+    - Language Configuration: ${isMultilingualOn ? 'MULTILINGUAL BLENDING ACTIVE' : languageLabel}
+    - Song Structure: ${songStructure || "Standard Song Structure (Intro, Verse 1, Pre-Chorus, Chorus, Verse 2, Pre-Chorus, Chorus, Bridge, Chorus, Outro)"}
+    - Negative Constraints: ${negativePrompt || "None"}
+
+    ${genreRemixes.length > 0 ? `
+    1. GENRE REMIX & STYLE HYBRIDIZATION ACTIVE:
+    - Target Remix Genres: ${genreRemixes.join(', ')}
+    - Adapt the lyric vocabulary, syllable cadences, rhythm, and emotional tone to authentically match these genres.
+    - Maintain the song's fundamental story, emotional heart, and core message, while completely infusing the genre's distinct vibe and performance flair into the composition.
+    ` : ''}
+
+    ${isRhymeCheckOn ? `
+    2. RHYME SCHEME & METRIC ARCHITECTURE (STRICT):
+    - Selected Rhyme Scheme: ${RHYME_LABELS[rhymeScheme]} (${rhymeScheme})
+    ${rhymeScheme === RhymeOption.AABB ? '- AABB Couplet Rule: Line 1 rhymes with Line 2 (AA); Line 3 rhymes with Line 4 (BB) in each 4-line stanza.' : ''}
+    ${rhymeScheme === RhymeOption.ABAB ? '- ABAB Alternate Rule: Line 1 rhymes with Line 3 (A-A); Line 2 rhymes with Line 4 (B-B).' : ''}
+    ${rhymeScheme === RhymeOption.AAAA ? '- AAAA Monorhyme Rule: All 4 lines in each stanza must end with matching terminal vowel/consonant rhymes.' : ''}
+    ${rhymeScheme === RhymeOption.ABBA ? '- ABBA Enclosed Rule: Line 1 rhymes with Line 4 (A-A); Lines 2 and 3 form an internal rhyming pair (B-B).' : ''}
+    ${rhymeScheme === RhymeOption.FREE ? '- Free Verse Rule: Do not force mechanical end-rhymes; rely on natural organic speech meter, cadence, and internal assonance.' : ''}
+    - Faithfully craft the end of each lyric line according to this specific rhyming scheme.
+    ` : ''}
+
+    ${isSparseLyricsOn ? `
+    3. SPARSE / MINIMALIST LYRICS MODE ACTIVE:
+    - Drastically reduce lyrical density; prioritize brief, punchy, evocative 2-5 word phrases.
+    - Cut unnecessary filler sentences and overly descriptive adjectives.
+    - Introduce deliberate rhythmic space and breathing room for musical instruments to lead between lyric lines.
+    - Mark musical pauses with tags like [Instrumental Pause] or [Musical Space].
+    ` : ''}
+
+    ${isImageryOn ? `
+    4. RICH SENSORY IMAGERY ACTIVE:
+    - Paint vivid cinematic scenes by appealing to multiple physical senses: sight (light, shadows, colors), sound (ambient reverberations, quiet rustles), touch (temperature, texture), and movement.
+    - Anchor abstract feelings in physical objects, evocative locations, and sensory contrasts.
+    ` : ''}
+
+    ${isHumanTouchOn ? `
+    5. HUMAN TOUCH MODE ACTIVE:
+    - Write with vulnerable, authentic, grounded human emotion; eliminate artificial-sounding poetic grandiosity.
+    - Avoid generic clichés (e.g. avoid predictable metaphors of rain for sadness or sunset for longing unless reinvented with specific physical details).
+    - Ground emotions in intimate physical realities, everyday actions, mundane objects, and genuine conversational intimacy.
+    ` : ''}
+
+    ${isVerseFlowOptimizerOn ? `
+    6. VERSE FLOW OPTIMIZER ACTIVE:
+    - Balance syllable counts across corresponding bars to achieve flawless, effortless singability.
+    - Eliminate awkward consonant clusters and awkward breath-stops.
+    - Ensure dynamic pacing progression: Verse (measured storytelling) -> Pre-Chorus (accelerating harmonic tension) -> Chorus (expansive singable resolution) -> Bridge (emotional rhythmic departure).
+    ` : ''}
+
+    ${isRepetitiveChantOn ? `
+    7. REPETITIVE CHANT & EARWORM HOOK MODE ACTIVE:
+    - Engineer an irresistible, instantly memorable vocal chant or hook loop in the [Chorus] or [Post-Chorus].
+    - Use rhythmic, hypnotic repetition of a short 2-4 word power phrase (e.g., [Chant], [Hook Loop]).
+    - Balance repetition with storyline progression so the song builds momentum without becoming monotonous.
+    ` : ''}
+
+    ${isFixedTempoOn ? `
+    8. TEMPO REGULATION (STRICT LOCKED BPM):
+    - The tempo is locked and metronomically steady from start to finish.
+    - Absolutely NO tempo shifts, sudden BPM changes, accelerando, ritardando, or loose rubato.
+    - Maintain a solid, unyielding groove throughout all verses, choruses, and interludes.
+    ` : `
+    8. TEMPO REGULATION (DYNAMIC/FLEXIBLE):
+    - Organic tempo flow is permitted, allowing expressive dynamic pacing or sectional tempo transitions.
+    `}
+
+    ${isCleanStudioMode ? `
+    9. ACOUSTIC CHARACTER: CLEAN STUDIO (DRY / INTIMATE):
+    - Close-mic acoustic isolation with minimal to zero ambient room reverb.
+    - Intimate, direct, upfront vocal presence; crisp transients, zero muddy room wash.
+    - Controlled dynamic range, ultra-clean articulation, and transparent studio mixing.
+    ` : ''}
+
+    ${isAmbientCinematicOn ? `
+    9. ACOUSTIC CHARACTER: AMBIENT / CINEMATIC SOUNDSCAPE:
+    - Expansive spatial depth with wide stereo imaging and long blooming reverb tails.
+    - Lush atmospheric textures, swelling synthesizer or orchestral pads, and delicate textural details.
+    - Cinematic dynamic builds with sweeping risers, low-end rumbles, and emotional widescreen crescendo.
+    ` : ''}
+
+    ${isInterludeOn ? `
+    10. INSTRUMENTAL INTERLUDES & BREAKS ACTIVE:
+    - Explicitly incorporate dedicated instrumental breaks within the song structure.
+    - Mark sections clearly with tags like [Instrumental Interlude], [Guitar Solo Break], or [Instrumental Bridge].
+    - Give featured instruments dedicated space to solo and develop thematic melodies without vocal competition.
+    ` : ''}
+
+    ${isInstrumentalOn ? `
+    11. ENRICHED INSTRUMENTAL ARRANGEMENT ACTIVE:
+    - Featured Instrument Ensemble: ${instruments.length > 0 ? instruments.join(', ') : 'Rich multi-instrumental ensemble'}
+    - Create dynamic multi-layered instrumentation: lead melodic motifs, responsive counter-melodies, supportive harmonic chords/pads, and an articulated rhythm section.
+    - Ensure dynamic transitions, instrumental fills, and melodic interplay that enriches the track while leaving pristine headroom for the main vocal.
+    ` : (instruments.length > 0 ? `Featured Instruments: ${instruments.join(', ')}` : '')}
+
+    ${isModularPresetOn ? `
+    12. MODULAR MULTIDIMENSIONAL PRODUCTION PRESETS:
+    - Primary Genre/Style Fusion: ${modularPresets.style.length > 0 ? modularPresets.style.join(' + ') : 'Modern Dynamic Style'}
+    ${modularPresets.tempo ? `- Target Tempo / Pacing: ${modularPresets.tempo}` : ''}
+    ${modularPresets.mainMood ? `- Core Emotional Mood: ${modularPresets.mainMood}` : ''}
+    ${modularPresets.supportMood ? `- Supporting Emotional Undertone: ${modularPresets.supportMood}` : ''}
+    ${modularPresets.groove ? `- Rhythm & Groove Meter: ${modularPresets.groove}` : ''}
+    ${modularPresets.atmosphere ? `- Ambient Atmosphere: ${modularPresets.atmosphere}` : ''}
+    ${modularPresets.texture ? `- Production Texture: ${modularPresets.texture}` : ''}
+    - FUSION HARMONIZATION DIRECTIVE: Synthesize all of the above modular parameters into a single, cohesive, world-class production identity. Combine the genres, groove, and mood seamlessly without sonic contradiction.
+    ` : ''}
+
+    ${!isPureInstrumentalOn ? `
+    VOCAL IDENTITY & CHARACTERISTICS:
     - Vocal Gender Selection: ${vocalGender === VocalGender.CUSTOM ? `Custom Character: ${customVocalGender}` : (vocalGender ? VOCAL_GENDER_LABELS[vocalGender] : 'Not specified')}
-    ${isMaleVocalTypeOn ? `- Male Vocal Type: ${maleVocalType === MaleVocalType.CUSTOM ? customMaleVocalType : MALE_VOCAL_LABELS[maleVocalType]}` : ""}
-    ${isFemaleVocalTypeOn ? `- Female Vocal Type: ${femaleVocalType === FemaleVocalType.CUSTOM ? customFemaleVocalType : FEMALE_VOCAL_LABELS[femaleVocalType]}` : ""}
-    - Layering: ${[isHarmoniesOn ? 'Harmonies' : '', isAdLibsOn ? 'Ad-libs' : '', isBackingVocalsOn ? 'Backing Vocals' : ''].filter(Boolean).join(', ') || 'Standard'}
-    - Performance Style: ${isSmoothVocalOn ? 'Smooth and stable pitch' : 'Raw and expressive'}
-    ${isAtmosphericVocalsOn ? '- Note: Use vocals as atmospheric textures/humming only.' : ''}
+    - Vocal Delivery Purity: ${isSmoothVocalOn ? 'Silky smooth, stable pitch center, gentle controlled vibrato, seamless legato transitions.' : 'Raw, gritty, expressive dynamic edge with passionate unpolished bite.'}
+
+    ${isVocalFormationOn ? `
+    VOCAL FORMATION & SINGER ROLES:
+    - Formation: ${VOCAL_FORMATION_LABELS[vocalFormation]}
+    ${vocalFormation === VocalFormation.SOLO_MALE ? '- Single lead male vocalist performing all main vocal parts.' : ''}
+    ${vocalFormation === VocalFormation.SOLO_FEMALE ? '- Single lead female vocalist performing all main vocal parts.' : ''}
+    ${(vocalFormation === VocalFormation.DUET_MALE_FEMALE || vocalFormation === VocalFormation.DUET_MALE_MALE || vocalFormation === VocalFormation.DUET_FEMALE_FEMALE) ? `
+    DUET ARRANGEMENT ARCHITECTURE:
+    - Establish two distinctive vocal personas: Singer A and Singer B with complementary vocal colors and contrasting ranges.
+    ${customDuetDistribution && customDuetDistribution.trim() ? `
+    - USER CUSTOM VOCAL ALLOCATION (PROTECTED):
+      ${customDuetDistribution}
+      (Strictly respect the user's manual vocal distribution across sections).
+    ` : `
+    - AUTOMATIC BALANCED DUET ALLOCATION:
+      * [Verse 1 - Singer A]
+      * [Verse 2 - Singer B]
+      * [Pre-Chorus - Call & Response: Singer A & Singer B]
+      * [Chorus - Duet Harmony: Both Singers Together]
+      * [Bridge - Alternating Emotional Dialogue: Singer A & Singer B]
+      * [Outro - Harmonized Duet with Vocal Ad-libs]
+    `}
+    - Label each section in 'modifiedLyrics' with singer tags (e.g. [Verse 1 - Singer A], [Chorus - Duet]).
+    - In 'musicPrompt', detail the vocal contrast, panning, and interaction between Singer A and Singer B.
+    ` : ''}
+    ` : ''}
+
+    ${isMaleVocalTypeOn ? `
+    MALE VOCAL SPECIFICATIONS:
+    - Classification: ${maleVocalType === MaleVocalType.CUSTOM ? `Custom (${customMaleVocalType})` : MALE_VOCAL_LABELS[maleVocalType]}
+    ${maleVocalType === MaleVocalType.BASS ? '- Deep, commanding, resonant chest-voice register (E2-E4) with warm low-frequency power.' : ''}
+    ${maleVocalType === MaleVocalType.BARITONE ? '- Rich, versatile, grounded mid-register (A2-A4) with warm harmonic fullness.' : ''}
+    ${maleVocalType === MaleVocalType.TENOR ? '- Agile, bright, powerful upper register (C3-C5) with soaring emotional ring.' : ''}
+    ${maleVocalType === MaleVocalType.COUNTERTENOR ? '- Rare, ethereal, angelic head-voice/falsetto register (E3-E5) with crystalline clarity.' : ''}
+    ${maleVocalType === MaleVocalType.CUSTOM ? `- Custom Character Direction: ${customMaleVocalType}` : ''}
+    ` : ''}
+
+    ${isFemaleVocalTypeOn ? `
+    FEMALE VOCAL SPECIFICATIONS:
+    - Classification: ${femaleVocalType === FemaleVocalType.CUSTOM ? `Custom (${customFemaleVocalType})` : FEMALE_VOCAL_LABELS[femaleVocalType]}
+    ${femaleVocalType === FemaleVocalType.ALTO ? '- Deep, rich, smoky chest resonance (F3-F5) with intimate emotional weight.' : ''}
+    ${femaleVocalType === FemaleVocalType.MEZZO_SOPRANO ? '- Full-bodied, versatile mid-range (A3-A5) with warm emotional punch and agility.' : ''}
+    ${femaleVocalType === FemaleVocalType.SOPRANO ? '- Soaring, crystalline, bright high register (C4-C6) with effortless melodic beauty.' : ''}
+    ${femaleVocalType === FemaleVocalType.CUSTOM ? `- Custom Character Direction: ${customFemaleVocalType}` : ''}
+    ` : ''}
+
+    VOCAL LAYERING & EXPANSION:
+    ${isHarmoniesOn ? '- HARMONIES ACTIVE: Arrange lush 3-part vocal harmonies and third/fifth interval stacks across [Chorus] and climax sections. Label harmony cues in lyrics.' : ''}
+    ${isAdLibsOn ? '- AD-LIBS & FLOURISHES ACTIVE: Integrate expressive vocal runs, soulful inflections, and rhythmic vocal flourishes in parentheses like "(ad-lib: ooh-yeah)", especially in Verse-Chorus transitions and Outro.' : ''}
+    ${isBackingVocalsOn ? '- BACKING VOCALS ACTIVE: Layer supportive background vocals, choral pads, and call-and-response echoes in parentheses "(backing: echo phrase)" reinforcing key thematic lines.' : ''}
+
+    ${isAtmosphericVocalsOn ? `
+    ATMOSPHERIC VOCALS TEXTURE MODE:
+    - The vocals function exclusively as atmospheric texture and ambient instrumentation.
+    - In 'modifiedLyrics', do NOT write spoken or lyrical sentences. Format all vocal cues strictly as ethereal vocalizations: [Atmospheric Humming], [Ethereal Wordless Vocalise], [Soft Vocal Pad (Aah/Ooh)], [Reverberant Vocal Texture].
+    - In 'musicPrompt', direct vocals to be drenched in reverb/delay, treated like an ambient synthesizer pad.
+    ` : ''}
+    ` : `
+    PURE INSTRUMENTAL OVERRIDE (HIGHEST PRIORITY):
+    - NO VOCALS. The song is 100% instrumental.
+    - Completely ignore all vocal types, vocal formations, and lyric storytelling.
+    - Set 'modifiedLyrics' strictly to:
+      [Instrumental Track - No Vocals]
+      [Intro - Main Theme]
+      [Section A - Melodic Lead & Rhythm]
+      [Section B - Dynamic Build & Counterpoint]
+      [Climax - Full Ensemble Crescendo]
+      [Outro - Harmonic Fade]
+    - In 'musicPrompt' and 'optimizedPrompt', describe a masterfully orchestrated instrumental piece highlighting lead instrumentation, dynamic rhythm, harmonic evolution, and acoustic polish.
+    `}
 
     ${isMultilingualOn ? `
     MULTILINGUAL INSTRUCTIONS (CRITICAL):
     - Primary Language: ${LANGUAGE_LABELS[primaryLanguage]}
     - Secondary Language(s): ${secondaryLanguages.map(l => LANGUAGE_LABELS[l]).join(', ')}
     - Delivery Type: ${MULTILINGUAL_TYPE_LABELS[multilingualType]}
-    - Stylistic Direction for Vokal/Rap:
+    - Stylistic Direction:
       ${multilingualType === MultilingualType.MELODIC_RAP ? 'Blending rap and singing, highly emotional and modern with a strong melodic hook. Code-switch smoothly.' : ''}
       ${multilingualType === MultilingualType.EMOTIONAL_RAP ? 'Focus on deep feelings, reflective and soft delivery. Rap with a fragile or heavy-hearted tone.' : ''}
       ${multilingualType === MultilingualType.CONSCIOUS_RAP ? 'Meaningful lyrics, positive/educational message, calm and clear flow. Focus on lyrical clarity.' : ''}
@@ -502,16 +672,25 @@ export const generateLyricsAndPrompt = async (
       ${multilingualType === MultilingualType.CLOUD_RAP ? 'Dreamy and atmospheric rap, airy vocals, heavily processed feel (reverb/delay), ethereal vibe.' : ''}
       ${multilingualType === MultilingualType.RAP ? 'Traditional rhythmic rap flow with aggressive language mixing.' : ''}
       ${multilingualType === MultilingualType.NORMAL ? 'Standard singing delivery with natural language transitions.' : ''}
-    ` : ""}
+    ` : ''}
 
     ${isEmotionalRapOn ? `
     EMOTIONAL RAP SECTION (VERSE 2):
     - Variant: ${EMOTIONAL_RAP_LABELS[emotionalRapVariant]}
     - Details: ${EMOTIONAL_RAP_DESCRIPTIONS[emotionalRapVariant]}
     - Instructions: Ensure Verse 2 is structured as a rhythmic, spoken-word or emotional rap segment synchronized to approximately 72 BPM feel.
-    ` : ""}
+    ` : ''}
 
-    ${isModularPresetOn ? `TECHNICAL PRESETS: ${JSON.stringify(modularPresets)}` : ""}
+    ${isKeepOriginalLyricsOn ? `
+    VERBATIM ORIGINAL LYRICS LOCK (STRICT MANDATE):
+    - CRITICAL: Lock and reproduce the input lyrics word-for-word in 'modifiedLyrics'.
+    - ZERO TOLERANCE for paraphrasing, rewriting, word replacement, adding new lines, or omitting existing lines.
+    - You may only insert structural section tags (e.g. [Verse 1], [Chorus]) if they are missing from the input.
+    - Focus your creative AI power entirely on the musical production prompts ('musicPrompt', 'optimizedPrompt', 'musicPromptSummary').
+    ` : `
+    LYRICS ADAPTATION:
+    - Creatively refine, polish, and adapt the lyrics to achieve world-class musicality and singability for the chosen style.
+    `}
 
     REQUIRED OUTPUT FIELDS:
     1. 'songTitle': Create a fresh, UNIQUE, and emotionally high-value title. Identify the primary keyword or phrase from the [Chorus] or [Chant] that is repeated most frequently. IMPORTANT: Always generate a NEW title that avoids repeating the original title provided in the input lyrics. Look for a powerful earworm phrase like 'I See You' or a thematic core from the hook. DO NOT use the existing title if one is present in the source text.
@@ -519,19 +698,6 @@ export const generateLyricsAndPrompt = async (
     3. 'musicPrompt': A professional multi-section narrative using technical studio analysis (Genre, Tempo, Key, Sound, Vocals, Arrangement, Mixing).
     4. 'optimizedPrompt' (MANDATORY): Create a cinematic, highly descriptive paragraph that seamlessly blends all elements (genre, tempo, key, mood, instruments, and vocal performance).
     5. 'musicPromptSummary': A condensed technical version under 1000 characters.
-
-    LYRICS WRITING INSTRUCTIONS:
-    - ${isKeepOriginalLyricsOn ? "STAY AS CLOSE AS POSSIBLE TO THE ORIGINAL SOURCE. Maintain the original message, key phrases, and tone while applying the requested refinements below. DO NOT completely rewrite if this flag is on." : "Adapt and polish the lyrics for the style."}
-    ${isHumanTouchOn ? `
-    - HUMAN TOUCH MODE: Focus on grounded, intimate, everyday details. Avoid abstract clichés.
-    ` : ""}
-    ${isVerseFlowOptimizerOn ? `
-    - FLOW OPTIMIZER: Ensure singable line lengths and natural pauses.
-    ` : ""}
-    ${isRepetitiveChantOn ? `
-    - REPETITIVE CHANT MODE: Incorporate repetitive, rhythmic chants or catchy vocal loops into the structure (e.g., in hooks or transitions). Focus on creating an 'earworm' effect with simple, memorable phrases. Use repetitive words strategically.
-    ` : ""}
-    - Formatting: Include tags like [Verse], [Chorus], [Interlude], and layered vocal tags.
   `;
 
   try {
@@ -546,7 +712,19 @@ export const generateLyricsAndPrompt = async (
       },
     });
 
-    return JSON.parse(response.text || "{}") as GenerationResponse;
+    const parsed = JSON.parse(response.text || "{}") as GenerationResponse;
+
+    // Strict Priority Enforcement:
+    // 1. Pure Instrumental Override
+    if (isPureInstrumentalOn) {
+      parsed.modifiedLyrics = `[Instrumental Track - No Vocals]\n\n[Intro - Melodic Theme]\n[Section A - Lead Melody & Groove]\n[Section B - Harmonic Build & Counterpoint]\n[Climax - Full Ensemble Dynamic Showcase]\n[Instrumental Interlude / Solo Break]\n[Outro - Harmonic Resolution & Fade]`;
+    }
+    // 2. Verbatim Original Lyrics Lock
+    else if (isKeepOriginalLyricsOn && originalLyrics && originalLyrics.trim()) {
+      parsed.modifiedLyrics = originalLyrics.trim();
+    }
+
+    return parsed;
   } catch (error) {
     console.error("Gemini API Error:", error);
     throw new Error("Failed to generate content.");
