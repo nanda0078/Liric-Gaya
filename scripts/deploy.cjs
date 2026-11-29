@@ -6,6 +6,8 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const tempDistDir = path.join(require('os').tmpdir(), 'suno_maker_gh_dist_' + Date.now());
 
+const currentBranch = execSync('git branch --show-current', { cwd: rootDir, encoding: 'utf8' }).trim() || 'develop-v1.1';
+
 console.log('========================================');
 console.log('  SUNO LIRIC MAKER V1.1 - DEPLOY GH-PAGES ');
 console.log('========================================');
@@ -65,8 +67,8 @@ try {
   console.error('[Deploy] Push to remote origin gh-pages failed:', err.message);
   throw err;
 } finally {
-  console.log('[Deploy] Switching back to main...');
-  execSync('git checkout main', { cwd: rootDir, stdio: 'inherit' });
+  console.log(`[Deploy] Switching back to ${currentBranch}...`);
+  execSync(`git checkout ${currentBranch}`, { cwd: rootDir, stdio: 'inherit' });
   if (fs.existsSync(tempDistDir)) {
     fs.rmSync(tempDistDir, { recursive: true, force: true });
   }
