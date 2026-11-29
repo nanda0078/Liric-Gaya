@@ -537,23 +537,23 @@ export const generateLyricsAndPrompt = async (
     ? "Otomatis" 
     : LANGUAGE_LABELS[language];
 
-  // Resolve Main Vocal Identity (Preserve 100% existing configuration)
+  // Resolve Main Vocal Identity (Preserve 100% existing configuration as SOURCE OF TRUTH)
   const mainVocalParts: string[] = [];
   if (isVocalFormationOn) {
     mainVocalParts.push(`Formation: ${VOCAL_FORMATION_LABELS[vocalFormation]}`);
   }
-  if (vocalGender === VocalGender.CUSTOM && customVocalGender) {
-    mainVocalParts.push(`Gender/Character: Custom (${customVocalGender})`);
-  } else if (vocalGender) {
-    mainVocalParts.push(`Gender: ${VOCAL_GENDER_LABELS[vocalGender]}`);
-  }
   if (isMaleVocalTypeOn) {
-    mainVocalParts.push(`Male Voice: ${maleVocalType === MaleVocalType.CUSTOM ? customMaleVocalType : MALE_VOCAL_LABELS[maleVocalType]}`);
+    mainVocalParts.push(`Male Voice: ${maleVocalType === MaleVocalType.CUSTOM ? (customMaleVocalType || 'Custom Male Vocal') : MALE_VOCAL_LABELS[maleVocalType]}`);
   }
   if (isFemaleVocalTypeOn) {
-    mainVocalParts.push(`Female Voice: ${femaleVocalType === FemaleVocalType.CUSTOM ? customFemaleVocalType : FEMALE_VOCAL_LABELS[femaleVocalType]}`);
+    mainVocalParts.push(`Female Voice: ${femaleVocalType === FemaleVocalType.CUSTOM ? (customFemaleVocalType || 'Custom Female Vocal') : FEMALE_VOCAL_LABELS[femaleVocalType]}`);
   }
-  const mainVocalSummary = mainVocalParts.length > 0 ? mainVocalParts.join(' | ') : 'Lead Vocalist';
+  if (vocalGender === VocalGender.CUSTOM && customVocalGender) {
+    mainVocalParts.push(`Custom Character: ${customVocalGender}`);
+  } else if (vocalGender && mainVocalParts.length === 0) {
+    mainVocalParts.push(`Gender: ${VOCAL_GENDER_LABELS[vocalGender]}`);
+  }
+  const mainVocalSummary = mainVocalParts.length > 0 ? mainVocalParts.join(' | ') : 'Lead Vocalist (AI Dynamic to match music style)';
 
   // Resolve Rap Vocal Identity (Independent Rap Vocal in Multilingual Mode)
   let rapVocalSummary = "";
@@ -678,8 +678,8 @@ export const generateLyricsAndPrompt = async (
     ` : ''}
 
     ${!isPureInstrumentalOn ? `
-    VOCAL IDENTITY & CHARACTERISTICS:
-    - Vocal Gender Selection: ${vocalGender === VocalGender.CUSTOM ? `Custom Character: ${customVocalGender}` : (vocalGender ? VOCAL_GENDER_LABELS[vocalGender] : 'Not specified')}
+    VOCAL IDENTITY & CHARACTERISTICS (SOURCE OF TRUTH):
+    - Main Vocal Core Identity: ${mainVocalSummary}
     - Vocal Delivery Purity: ${isSmoothVocalOn ? 'Silky smooth, stable pitch center, gentle controlled vibrato, seamless legato transitions.' : 'Raw, gritty, expressive dynamic edge with passionate unpolished bite.'}
 
     ${isVocalFormationOn ? `

@@ -1328,36 +1328,25 @@ export default function App() {
                     3. Karakter & Intensitas Vokal
                   </h4>
                   <div className="space-y-4">
-                    <div>
-                      <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Jenis Vokal Dasar</label>
-                      <div className="relative">
-                        <select
-                          value={vocalGender || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setVocalGender(val ? (val as VocalGender) : undefined);
-                          }}
-                          className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
-                        >
-                          <option value="" className="bg-slate-900 text-slate-400">Otomatis (Sesuai Gaya Musik)</option>
-                          <option value={VocalGender.MALE} className="bg-slate-900 text-slate-200">{VOCAL_GENDER_LABELS[VocalGender.MALE]}</option>
-                          <option value={VocalGender.FEMALE} className="bg-slate-900 text-slate-200">{VOCAL_GENDER_LABELS[VocalGender.FEMALE]}</option>
-                          <option value={VocalGender.CUSTOM} className="bg-slate-900 text-slate-200">{VOCAL_GENDER_LABELS[VocalGender.CUSTOM]}</option>
-                        </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                        </div>
+                    {/* Status Vokal Penyanyi Utama (Main Vocal - Source of Truth) */}
+                    <div className="p-3 bg-slate-900/60 rounded-xl border border-white/5 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">
+                          Vokal Penyanyi Utama (Main Vocal)
+                        </span>
+                        <p className="text-[11px] text-slate-300 font-medium mt-0.5">
+                          {isVocalFormationOn 
+                            ? VOCAL_FORMATION_LABELS[selectedVocalFormation]
+                            : isMaleVocalTypeOn 
+                              ? `Vokal Pria (${selectedMaleVocalType === MaleVocalType.CUSTOM ? (customMaleVocalType || 'Custom') : MALE_VOCAL_LABELS[selectedMaleVocalType]})`
+                              : isFemaleVocalTypeOn 
+                                ? `Vokal Wanita (${selectedFemaleVocalType === FemaleVocalType.CUSTOM ? (customFemaleVocalType || 'Custom') : FEMALE_VOCAL_LABELS[selectedFemaleVocalType]})`
+                                : 'Otomatis (Mengikuti Gaya Musik)'}
+                        </p>
                       </div>
-                      {vocalGender === VocalGender.CUSTOM && (
-                        <div className="mt-3 animate-in fade-in slide-in-from-top-2">
-                          <textarea 
-                            value={customVocalGender} 
-                            onChange={(e) => setCustomVocalGender(e.target.value)} 
-                            placeholder="Deskripsikan karakter suara khusus (misal: Serak basah, vokal anak-anak, dll)..." 
-                            className="w-full h-20 bg-slate-900/50 border border-white/10 text-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-accent/50 text-xs resize-none" 
-                          />
-                        </div>
-                      )}
+                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-semibold border border-emerald-500/20">
+                        Source of Truth (Halaman Utama)
+                      </span>
                     </div>
 
                     {/* Konfigurasi Vokal RAP (Rap Vocal System) */}
