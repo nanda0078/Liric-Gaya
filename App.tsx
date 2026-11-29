@@ -2141,61 +2141,61 @@ export default function App() {
               </div>
             </div>
 
-            {/* Synergies if detected */}
-            {harmonyAnalysis.synergies.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2 items-center">
-                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
-                  <span>✨</span> Sinergi Musikal:
-                </span>
-                {harmonyAnalysis.synergies.map((syn, idx) => (
-                  <span key={idx} className="text-xs px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20" title={syn.detail}>
-                    ✓ <strong className="font-semibold">{syn.title}</strong>: {syn.detail}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Conflicts / Advisories if detected */}
-            {harmonyAnalysis.conflicts.length > 0 && (
-              <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-amber-400 text-sm">⚠️</span>
-                  <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-                    Pemberitahuan Harmonisasi Musikal (Non-Intrusive Advisory)
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  {harmonyAnalysis.conflicts.map((conf) => (
-                    <div key={conf.id} className="text-xs text-slate-200 pl-4 border-l-2 border-amber-500/40 py-0.5">
-                      <span className="font-semibold text-amber-200">{conf.title}: </span>
-                      <span className="text-slate-300">{conf.description} </span>
-                      <span className="text-amber-300 italic">💡 Saran AI: {conf.recommendation}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="text-[11px] text-slate-400 italic pt-1 border-t border-amber-500/10">
-                  *Pilihan Anda tetap dihormati secara mutlak. AI Creative Context Engine secara otomatis mengorkestrasi dinamika aransemen agar elemen-elemen tersebut tetap harmonis di dalam rekaman.
-                </p>
-              </div>
-            )}
-
-            {/* Toggle Detail Aransemen & Roadmap Emosional */}
-            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+            {/* Toggle Detail Button Bar */}
+            <div className="mt-4 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsHarmonyDetailsOpen(prev => !prev)}
-                className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1.5 transition-colors"
+                className="px-3.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-300 hover:text-white border border-indigo-500/30 transition-all text-xs font-semibold flex items-center gap-2 self-start shadow-sm"
               >
-                <span>{isHarmonyDetailsOpen ? '▲ Sembunyikan' : '▼ Tampilkan'} Detail Orkes & Roadmap Emosional ({harmonyAnalysis.emotionalArc.length} Bagian)</span>
+                <span>{isHarmonyDetailsOpen ? '▲ Sembunyikan Detail' : '▼ Tampilkan Detail'}</span>
               </button>
-              <span className="text-[11px] text-slate-500">
-                Acoustic Headroom: {harmonyAnalysis.instrumentOrchestration.melodicLeads.length} Lead / {harmonyAnalysis.instrumentOrchestration.harmonicBed.length} Harmoni / {harmonyAnalysis.instrumentOrchestration.rhythmSection.length} Ritme
+              <span className="text-[11px] text-slate-400">
+                Acoustic Headroom ({harmonyAnalysis.instrumentOrchestration.melodicLeads.length} Lead / {harmonyAnalysis.instrumentOrchestration.harmonicBed.length} Harmoni / {harmonyAnalysis.instrumentOrchestration.rhythmSection.length} Ritme) • Roadmap {harmonyAnalysis.emotionalArc.length} Bagian
               </span>
             </div>
 
-            {/* Collapsible Roadmap & Acoustic Allocation */}
+            {/* Collapsible Full Details Container */}
             {isHarmonyDetailsOpen && (
-              <div className="mt-4 space-y-4 pt-2 border-t border-indigo-500/10 animate-in fade-in">
+              <div className="mt-4 space-y-4 pt-3 border-t border-indigo-500/15 animate-in fade-in slide-in-from-top-1">
+                {/* Synergies if detected */}
+                {harmonyAnalysis.synergies.length > 0 && (
+                  <div className="flex flex-wrap gap-2 items-center">
+                    <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                      <span>✨</span> Sinergi Musikal:
+                    </span>
+                    {harmonyAnalysis.synergies.map((syn, idx) => (
+                      <span key={idx} className="text-xs px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20" title={syn.detail}>
+                        ✓ <strong className="font-semibold">{syn.title}</strong>: {syn.detail}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {/* Conflicts / Advisories if detected */}
+                {harmonyAnalysis.conflicts.length > 0 && (
+                  <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-amber-400 text-sm">⚠️</span>
+                      <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                        Pemberitahuan Harmonisasi Musikal (Non-Intrusive Advisory)
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {harmonyAnalysis.conflicts.map((conf) => (
+                        <div key={conf.id} className="text-xs text-slate-200 pl-4 border-l-2 border-amber-500/40 py-0.5">
+                          <span className="font-semibold text-amber-200">{conf.title}: </span>
+                          <span className="text-slate-300">{conf.description} </span>
+                          <span className="text-amber-300 italic">💡 Saran AI: {conf.recommendation}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-slate-400 italic pt-1 border-t border-amber-500/10">
+                      *Pilihan Anda tetap dihormati secara mutlak. AI Creative Context Engine secara otomatis mengorkestrasi dinamika aransemen agar elemen-elemen tersebut tetap harmonis di dalam rekaman.
+                    </p>
+                  </div>
+                )}
+
                 {/* Acoustic Headroom Allocation */}
                 <div className="p-3 rounded-lg bg-slate-800/60 border border-white/5 space-y-2">
                   <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">

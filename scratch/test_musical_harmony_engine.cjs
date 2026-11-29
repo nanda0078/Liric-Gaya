@@ -36,4 +36,10 @@ assert(appContent.includes('Pemberitahuan Harmonisasi Musikal'), 'App.tsx must s
 assert(appContent.includes('Alokasi Frekuensi & Headroom Akustik'), 'App.tsx must render headroom allocation');
 assert(appContent.includes('Roadmap Perkembangan Emosional & Dinamika Musikal'), 'App.tsx must render sectional emotional progression');
 
-console.log('✅ ALL TEST CHECKS PASSED FOR MUSICAL HARMONY ENGINE V1.2!');
+// 5. Verify Show/Hide functionality requirements
+assert(appContent.includes('const [isHarmonyDetailsOpen, setIsHarmonyDetailsOpen] = useState(false);'), 'Default state must be false (Hide)');
+assert(appContent.includes('Tampilkan Detail'), 'Button must provide Tampilkan Detail when hidden');
+assert(appContent.includes('Sembunyikan Detail'), 'Button must provide Sembunyikan Detail when open');
+assert(appContent.includes('isHarmonyDetailsOpen && ('), 'Details must be conditionally rendered based on isHarmonyDetailsOpen');
+
+console.log('✅ ALL TEST CHECKS PASSED FOR MUSICAL HARMONY ENGINE V1.2 & SHOW/HIDE!');
