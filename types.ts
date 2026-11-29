@@ -131,6 +131,33 @@ export const VOCAL_GENDER_LABELS: Record<VocalGender, string> = {
   [VocalGender.CUSTOM]: 'Karakter Suara Custom...'
 };
 
+export enum RapVocalType {
+  AI_DYNAMIC = 'ai_dynamic',
+  MALE = 'male',
+  FEMALE = 'female',
+  DUET = 'duet',
+  ALTERNATING = 'alternating',
+  CUSTOM = 'custom'
+}
+
+export const RAP_VOCAL_LABELS: Record<RapVocalType, string> = {
+  [RapVocalType.AI_DYNAMIC]: 'Otomatis (AI Dynamic Selection)',
+  [RapVocalType.MALE]: 'Rap Pria (Male Rap Vocal)',
+  [RapVocalType.FEMALE]: 'Rap Wanita (Female Rap Vocal)',
+  [RapVocalType.DUET]: 'Rap Duet (Male + Female Rap)',
+  [RapVocalType.ALTERNATING]: 'Rap Bergantian (Alternating Male / Female)',
+  [RapVocalType.CUSTOM]: 'Custom (Manual Configuration)...'
+};
+
+export const RAP_VOCAL_DESCRIPTIONS: Record<RapVocalType, string> = {
+  [RapVocalType.AI_DYNAMIC]: 'AI menentukan karakter dan pembagian rapper secara dinamis berdasarkan konsep lagu, emosi, dan kebutuhan musikal.',
+  [RapVocalType.MALE]: 'Bagian rap dibawakan secara ritmik dengan karakter vokal pria.',
+  [RapVocalType.FEMALE]: 'Bagian rap dibawakan secara ritmik dengan karakter vokal wanita.',
+  [RapVocalType.DUET]: 'Bagian rap dibawakan bersamaan sebagai duet vokal pria dan wanita.',
+  [RapVocalType.ALTERNATING]: 'Pembagian bait rap dilakukan secara bergantian (call & response) antara pria dan wanita.',
+  [RapVocalType.CUSTOM]: 'Kustomisasi karakter dan teknik rap manual sesuai deskripsi pengguna.'
+};
+
 export enum EmotionalRapVariant {
   SLOW = 'slow',
   MID_FAST = 'mid_fast',

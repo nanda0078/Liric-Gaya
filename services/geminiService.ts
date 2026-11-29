@@ -33,6 +33,9 @@ import {
   EMOTIONAL_RAP_DESCRIPTIONS,
   VocalGender,
   VOCAL_GENDER_LABELS,
+  RapVocalType,
+  RAP_VOCAL_LABELS,
+  RAP_VOCAL_DESCRIPTIONS,
   GENRE_REMIX_CATEGORIES,
   LanguageMixingPattern,
   LANGUAGE_MIXING_PATTERN_LABELS,
@@ -521,7 +524,9 @@ export const generateLyricsAndPrompt = async (
   languageTransitionStyle: LanguageTransitionStyle = LanguageTransitionStyle.AI_AUTOMATIC,
   multilingualPronunciation: MultilingualPronunciation = MultilingualPronunciation.AI_AUTOMATIC,
   lyricalLanguageCharacter: LyricalLanguageCharacter = LyricalLanguageCharacter.AI_AUTOMATIC,
-  languageSectionMapping: LanguageSectionMapping = {}
+  languageSectionMapping: LanguageSectionMapping = {},
+  rapVocalType: RapVocalType = RapVocalType.AI_DYNAMIC,
+  customRapVocal: string = ""
 ): Promise<GenerationResponse> => {
   
   const styleLabel = (style === StyleOption.CUSTOM && customStyle && customStyle.trim()) 
@@ -531,6 +536,34 @@ export const generateLyricsAndPrompt = async (
   const languageLabel = language === LanguageOption.AUTO 
     ? "Otomatis" 
     : LANGUAGE_LABELS[language];
+
+  // Resolve Main Vocal Identity (Preserve 100% existing configuration)
+  const mainVocalParts: string[] = [];
+  if (isVocalFormationOn) {
+    mainVocalParts.push(`Formation: ${VOCAL_FORMATION_LABELS[vocalFormation]}`);
+  }
+  if (vocalGender === VocalGender.CUSTOM && customVocalGender) {
+    mainVocalParts.push(`Gender/Character: Custom (${customVocalGender})`);
+  } else if (vocalGender) {
+    mainVocalParts.push(`Gender: ${VOCAL_GENDER_LABELS[vocalGender]}`);
+  }
+  if (isMaleVocalTypeOn) {
+    mainVocalParts.push(`Male Voice: ${maleVocalType === MaleVocalType.CUSTOM ? customMaleVocalType : MALE_VOCAL_LABELS[maleVocalType]}`);
+  }
+  if (isFemaleVocalTypeOn) {
+    mainVocalParts.push(`Female Voice: ${femaleVocalType === FemaleVocalType.CUSTOM ? customFemaleVocalType : FEMALE_VOCAL_LABELS[femaleVocalType]}`);
+  }
+  const mainVocalSummary = mainVocalParts.length > 0 ? mainVocalParts.join(' | ') : 'Lead Vocalist';
+
+  // Resolve Rap Vocal Identity (Independent Rap Vocal in Multilingual Mode)
+  let rapVocalSummary = "";
+  if (isMultilingualOn) {
+    if (rapVocalType === RapVocalType.CUSTOM && customRapVocal && customRapVocal.trim()) {
+      rapVocalSummary = `Custom Rapper (${customRapVocal.trim()})`;
+    } else {
+      rapVocalSummary = `${RAP_VOCAL_LABELS[rapVocalType]} (${RAP_VOCAL_DESCRIPTIONS[rapVocalType]})`;
+    }
+  }
     
   let userPrompt = `
     Act as an elite world-class music producer, lyricist, and director. Create a high-fidelity music generation prompt and refined lyrics based on the following complete configuration:
@@ -705,6 +738,28 @@ export const generateLyricsAndPrompt = async (
     - In 'modifiedLyrics', do NOT write spoken or lyrical sentences. Format all vocal cues strictly as ethereal vocalizations: [Atmospheric Humming], [Ethereal Wordless Vocalise], [Soft Vocal Pad (Aah/Ooh)], [Reverberant Vocal Texture].
     - In 'musicPrompt', direct vocals to be drenched in reverb/delay, treated like an ambient synthesizer pad.
     ` : ''}
+
+    ${isMultilingualOn ? `
+    ========================================================================
+    SHARED VOCAL INTELLIGENCE: INTEGRATED MAIN VOCAL & RAP VOCAL SYSTEM
+    ========================================================================
+    This composition integrates two coordinated vocal forces: the Lead Singer (Main Vocal) and the Rapper (Rap Vocal). Both must coexist harmoniously with zero sonic contradiction:
+
+    1. MAIN VOCAL (LEAD SINGER) DEFINITION:
+       - Profile & Configuration: ${mainVocalSummary}
+       - Musical Role: Primary melodic driver. Sings all primary verses, pre-choruses, anthemic choruses, and melodic hooks.
+       - Integrity: 100% preserves the user's primary vocal choices and gender.
+
+    2. RAP VOCAL (RAPPER) DEFINITION:
+       - Profile & Configuration: ${rapVocalSummary}
+       - Musical Role: Rhythmic & lyrical powerhouse. Executes rap stanzas (e.g. Verse 2 / Rap Bridge / Breakdown / Hype ad-libs), rapid-fire flow, rhythmic punch, and multilingual wordplay.
+       - Independent Gender & Timbre: May contrast or match the Main Vocal (e.g. Male Singer + Female Rapper, Female Singer + Male Rapper, etc.).
+
+    3. DUAL-VOCAL HARMONIZATION & ZERO-CONTRADICTION DIRECTIVE:
+       - 'modifiedLyrics': MUST distinctly label performer tags for each section (e.g. [Verse 1 - Main Vocal], [Rap Verse 2 - Rap Vocal Flow], [Chorus - Main Vocal & Harmonies], [Rap Bridge - Rap Vocal Cadence], [Outro - Main Vocal & Rap Vocal Outro]).
+       - 'musicPrompt', 'optimizedPrompt', and 'musicPromptSummary': MUST explicitly describe BOTH the Lead Singer and Featured Rapper together. Articulate their complementary registers, stereo panning separation, dynamic contrast, and interplay between melodic singing and rhythmic rap.
+    ========================================================================
+    ` : ''}
     ` : `
     PURE INSTRUMENTAL OVERRIDE (HIGHEST PRIORITY):
     - NO VOCALS. The song is 100% instrumental.
@@ -812,10 +867,10 @@ export const generateLyricsAndPrompt = async (
 
     REQUIRED OUTPUT FIELDS:
     1. 'songTitle': Create a fresh, UNIQUE, and emotionally high-value title. Identify the primary keyword or phrase from the [Chorus] or [Chant] that is repeated most frequently. IMPORTANT: Always generate a NEW title that avoids repeating the original title provided in the input lyrics. Look for a powerful earworm phrase like 'I See You' or a thematic core from the hook. DO NOT use the existing title if one is present in the source text.
-    2. 'modifiedLyrics': Polished lyrics with [Verse], [Chorus] tags.
-    3. 'musicPrompt': A professional multi-section narrative using technical studio analysis (Genre, Tempo, Key, Sound, Vocals, Arrangement, Mixing).
-    4. 'optimizedPrompt' (MANDATORY): Create a cinematic, highly descriptive paragraph that seamlessly blends all elements (genre, tempo, key, mood, instruments, and vocal performance).
-    5. 'musicPromptSummary': A condensed technical version under 1000 characters.
+    2. 'modifiedLyrics': Polished lyrics with [Verse], [Chorus] tags${(isMultilingualOn && !isPureInstrumentalOn) ? ' and distinct singer tags clearly distinguishing Main Vocal and Rap Vocal sections (e.g. [Verse 1 - Main Vocal], [Rap Verse 2 - Rap Vocal], [Chorus - Main Vocal], [Rap Bridge - Rap Vocal])' : ''}.
+    3. 'musicPrompt': A professional multi-section narrative using technical studio analysis (Genre, Tempo, Key, Sound, Vocals, Arrangement, Mixing)${(isMultilingualOn && !isPureInstrumentalOn) ? '. MUST detail both Main Lead Vocal and Rap Vocal identities and their cohesive sonic synergy' : ''}.
+    4. 'optimizedPrompt' (MANDATORY): Create a cinematic, highly descriptive paragraph that seamlessly blends all elements (genre, tempo, key, mood, instruments, and vocal performance${(isMultilingualOn && !isPureInstrumentalOn) ? ' explicitly featuring both Main Singer and Featured Rapper' : ''}).
+    5. 'musicPromptSummary': A condensed technical version under 1000 characters${(isMultilingualOn && !isPureInstrumentalOn) ? ' explicitly synthesizing both Main Vocal and Rap Vocal identities' : ''}.
   `;
 
   try {

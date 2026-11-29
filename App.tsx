@@ -40,6 +40,9 @@ import {
   EMOTIONAL_RAP_DESCRIPTIONS,
   VocalGender,
   VOCAL_GENDER_LABELS,
+  RapVocalType,
+  RAP_VOCAL_LABELS,
+  RAP_VOCAL_DESCRIPTIONS,
   DUET_DISTRIBUTION_PRESETS,
   LanguageMixingPattern,
   LANGUAGE_MIXING_PATTERN_LABELS,
@@ -132,6 +135,9 @@ export default function App() {
   const [multilingualPronunciation, setMultilingualPronunciation] = useState<MultilingualPronunciation>(MultilingualPronunciation.AI_AUTOMATIC);
   const [lyricalLanguageCharacter, setLyricalLanguageCharacter] = useState<LyricalLanguageCharacter>(LyricalLanguageCharacter.AI_AUTOMATIC);
   const [languageSectionMapping, setLanguageSectionMapping] = useState<LanguageSectionMapping>({});
+  // Integrated Rap Vocal State (V1.1)
+  const [rapVocalType, setRapVocalType] = useState<RapVocalType>(RapVocalType.AI_DYNAMIC);
+  const [customRapVocal, setCustomRapVocal] = useState('');
 
   // Emotional Rap State
   const [isEmotionalRapOn, setIsEmotionalRapOn] = useState(false);
@@ -494,7 +500,9 @@ export default function App() {
         languageTransitionStyle,
         multilingualPronunciation,
         lyricalLanguageCharacter,
-        languageSectionMapping
+        languageSectionMapping,
+        rapVocalType,
+        customRapVocal
       );
       setResult(data);
       if (data && data.modifiedLyrics) {
@@ -569,6 +577,8 @@ export default function App() {
     setMultilingualPronunciation(MultilingualPronunciation.AI_AUTOMATIC);
     setLyricalLanguageCharacter(LyricalLanguageCharacter.AI_AUTOMATIC);
     setLanguageSectionMapping({});
+    setRapVocalType(RapVocalType.AI_DYNAMIC);
+    setCustomRapVocal('');
     setIsFixedTempoOn(true);
     setIsEmotionalRapOn(false);
     setEmotionalRapVariant(EmotionalRapVariant.MID_FAST);
@@ -1345,6 +1355,48 @@ export default function App() {
                             onChange={(e) => setCustomVocalGender(e.target.value)} 
                             placeholder="Deskripsikan karakter suara khusus (misal: Serak basah, vokal anak-anak, dll)..." 
                             className="w-full h-20 bg-slate-900/50 border border-white/10 text-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-accent/50 text-xs resize-none" 
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Konfigurasi Vokal RAP (Rap Vocal System) */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                          Konfigurasi Vokal RAP (Rap Vocal System)
+                        </label>
+                        <span className="text-[9px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-medium border border-violet-500/30">
+                          {rapVocalType === RapVocalType.AI_DYNAMIC ? 'AI Dynamic Rapper' : RAP_VOCAL_LABELS[rapVocalType]}
+                        </span>
+                      </div>
+                      <div className="relative">
+                        <select
+                          value={rapVocalType}
+                          onChange={(e) => setRapVocalType(e.target.value as RapVocalType)}
+                          className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                        >
+                          {Object.entries(RAP_VOCAL_LABELS).map(([value, label]) => (
+                            <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                              {label}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-slate-500 mt-1 italic">
+                        {RAP_VOCAL_DESCRIPTIONS[rapVocalType]}
+                      </p>
+                      {rapVocalType === RapVocalType.CUSTOM && (
+                        <div className="mt-2.5 animate-in fade-in slide-in-from-top-2">
+                          <input
+                            type="text"
+                            value={customRapVocal}
+                            onChange={(e) => setCustomRapVocal(e.target.value)}
+                            placeholder="Deskripsikan karakter vokal rap (misal: Deep rasp baritone rap, aggressive double-time flow)..."
+                            className="w-full bg-slate-950/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-accent"
                           />
                         </div>
                       )}
