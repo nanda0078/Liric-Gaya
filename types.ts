@@ -1,6 +1,6 @@
 
 export const APP_NAME = 'SUNO Liric Maker';
-export const APP_VERSION = 'V1.1';
+export const APP_VERSION = 'V1.2';
 export const APP_FULL_TITLE = `${APP_NAME} ${APP_VERSION}`;
 
 export interface DuetDistributionPreset {

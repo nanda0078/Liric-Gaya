@@ -6,10 +6,10 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const tempDistDir = path.join(require('os').tmpdir(), 'suno_maker_gh_dist_' + Date.now());
 
-const currentBranch = execSync('git branch --show-current', { cwd: rootDir, encoding: 'utf8' }).trim() || 'develop-v1.1';
+const currentBranch = execSync('git branch --show-current', { cwd: rootDir, encoding: 'utf8' }).trim() || 'develop-v1.2';
 
 console.log('========================================');
-console.log('  SUNO LIRIC MAKER V1.1 - DEPLOY GH-PAGES ');
+console.log('  SUNO LIRIC MAKER V1.2 - DEPLOY GH-PAGES ');
 console.log('========================================');
 
 // 1. Build dist
