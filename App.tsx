@@ -1,8 +1,9 @@
 
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { Button } from './components/Button';
 import { Toggle } from './components/Toggle';
 import { InstrumentChip } from './components/InstrumentChip';
+import { analyzeMusicalHarmony, FullAppMusicalConfig } from './services/musicalHarmonyEngine';
 import { 
   APP_FULL_TITLE,
   StyleOption, 
@@ -194,6 +195,59 @@ export default function App() {
   const [apiKey, setApiKey] = useState('');
   const [showApiKey, setShowApiKey] = useState(false);
   const [isApiKeySaved, setIsApiKeySaved] = useState(false);
+
+  // Central Creative Context Engine (V1.2) - Realtime Musical Harmony Analysis
+  const [isHarmonyDetailsOpen, setIsHarmonyDetailsOpen] = useState(false);
+
+  const musicalConfig: FullAppMusicalConfig = useMemo(() => ({
+    style,
+    customStyle,
+    genreRemixes: isGenreRemixOn ? selectedGenreRemixes : [],
+    instruments: isInstrumentalOn ? selectedInstruments : [],
+    isInstrumentalOn,
+    isPureInstrumentalOn,
+    isFixedTempoOn,
+    isCleanStudioMode,
+    isAmbientCinematicOn,
+    isSparseLyricsOn,
+    isHumanTouchOn,
+    isVerseFlowOptimizerOn,
+    isRepetitiveChantOn,
+    isInterludeOn,
+    isSmoothVocalOn,
+    isHarmoniesOn,
+    isAdLibsOn,
+    isBackingVocalsOn,
+    isAtmosphericVocalsOn,
+    isModularPresetOn,
+    modularPresets,
+    isVocalFormationOn,
+    vocalFormation: selectedVocalFormation,
+    isMaleVocalTypeOn,
+    maleVocalType: selectedMaleVocalType,
+    customMaleVocalType,
+    isFemaleVocalTypeOn,
+    femaleVocalType: selectedFemaleVocalType,
+    customFemaleVocalType,
+    isMultilingualOn,
+    primaryLanguage,
+    secondaryLanguages,
+    rapVocalType,
+    customRapVocal,
+    songStructure
+  }), [
+    style, customStyle, isGenreRemixOn, selectedGenreRemixes, isInstrumentalOn, selectedInstruments,
+    isPureInstrumentalOn, isFixedTempoOn, isCleanStudioMode, isAmbientCinematicOn, isSparseLyricsOn,
+    isHumanTouchOn, isVerseFlowOptimizerOn, isRepetitiveChantOn, isInterludeOn, isSmoothVocalOn,
+    isHarmoniesOn, isAdLibsOn, isBackingVocalsOn, isAtmosphericVocalsOn, isModularPresetOn,
+    modularPresets, isVocalFormationOn, selectedVocalFormation, isMaleVocalTypeOn, selectedMaleVocalType,
+    customMaleVocalType, isFemaleVocalTypeOn, selectedFemaleVocalType, customFemaleVocalType,
+    isMultilingualOn, primaryLanguage, secondaryLanguages, rapVocalType, customRapVocal, songStructure
+  ]);
+
+  const harmonyAnalysis = useMemo(() => {
+    return analyzeMusicalHarmony(musicalConfig);
+  }, [musicalConfig]);
 
   useEffect(() => {
     document.title = APP_FULL_TITLE;
@@ -2004,6 +2058,209 @@ export default function App() {
                 <div className="flex flex-wrap gap-2">{[...TRADITIONAL_INSTRUMENTS, ...ARABIC_INSTRUMENTS, ...MODERN_INSTRUMENTS].map(instr => <InstrumentChip key={instr} label={instr} selected={selectedInstruments.includes(instr)} onClick={() => handleInstrumentToggle(instr)} />)}</div>
               </div>
             </div>
+          </div>
+          
+          {/* Central Creative Context Engine V1.2 - Musical Harmony Panel */}
+          <div className="mt-8 bg-slate-900/60 rounded-xl p-5 border border-indigo-500/25 shadow-xl backdrop-blur-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-indigo-500/15">
+              <div className="flex items-center gap-2.5">
+                <span className="p-1.5 rounded-lg bg-indigo-500/20 text-indigo-400 text-lg leading-none">
+                  🎼
+                </span>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-bold text-white tracking-wide">
+                      Harmoni & Keseimbangan Musikal
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                      Creative Context Engine V1.2
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Koordinasi cerdas lintas genre, mood, instrumen, ritme, dan karakter vokal
+                  </p>
+                </div>
+              </div>
+
+              {/* Cohesion Index Score */}
+              <div className="flex items-center gap-2 bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-white/10 self-start sm:self-auto">
+                <span className="text-xs text-slate-400 font-medium">Cohesion Index:</span>
+                <span className={`text-sm font-extrabold font-mono ${
+                  harmonyAnalysis.harmonyScore >= 85 ? 'text-emerald-400' :
+                  harmonyAnalysis.harmonyScore >= 70 ? 'text-indigo-400' : 'text-amber-400'
+                }`}>
+                  {harmonyAnalysis.harmonyScore}%
+                </span>
+                <span className={`w-2 h-2 rounded-full ${
+                  harmonyAnalysis.harmonyScore >= 85 ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50' :
+                  harmonyAnalysis.harmonyScore >= 70 ? 'bg-indigo-400 shadow-sm shadow-indigo-400/50' : 'bg-amber-400 shadow-sm shadow-amber-400/50'
+                }`} />
+              </div>
+            </div>
+
+            {/* Unified Musical Identity Banner */}
+            <div className="mt-4 p-3 rounded-lg bg-indigo-950/40 border border-indigo-500/20 flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-indigo-300 uppercase tracking-wider">Identitas Musik Terpadu:</span>
+                <span className="text-xs font-semibold text-white px-2.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-500/30">
+                  {harmonyAnalysis.unifiedMusicalIdentity}
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400 italic">
+                Dominan 70% Anchor + 30% Hybrid Flavor
+              </span>
+            </div>
+
+            {/* Core Summaries: Genre, Tempo & Groove, Vocal Balance */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+              <div className="p-3 rounded-lg bg-slate-800/40 border border-white/5 space-y-1">
+                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span>🎸</span> Genre & Hibridisasi
+                </div>
+                <p className="text-xs text-slate-200 line-clamp-2">
+                  {harmonyAnalysis.primaryGenreSummary}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-slate-800/40 border border-white/5 space-y-1">
+                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span>🥁</span> Tempo & Alur Ritmis
+                </div>
+                <p className="text-xs text-slate-200 line-clamp-2">
+                  {harmonyAnalysis.tempoAndGrooveSummary}
+                </p>
+              </div>
+
+              <div className="p-3 rounded-lg bg-slate-800/40 border border-white/5 space-y-1">
+                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span>🎤</span> Keseimbangan Vokal
+                </div>
+                <p className="text-xs text-slate-200 line-clamp-2">
+                  {harmonyAnalysis.vocalHarmonySummary}
+                </p>
+              </div>
+            </div>
+
+            {/* Synergies if detected */}
+            {harmonyAnalysis.synergies.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2 items-center">
+                <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                  <span>✨</span> Sinergi Musikal:
+                </span>
+                {harmonyAnalysis.synergies.map((syn, idx) => (
+                  <span key={idx} className="text-xs px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20" title={syn.detail}>
+                    ✓ <strong className="font-semibold">{syn.title}</strong>: {syn.detail}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Conflicts / Advisories if detected */}
+            {harmonyAnalysis.conflicts.length > 0 && (
+              <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-amber-400 text-sm">⚠️</span>
+                  <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                    Pemberitahuan Harmonisasi Musikal (Non-Intrusive Advisory)
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  {harmonyAnalysis.conflicts.map((conf) => (
+                    <div key={conf.id} className="text-xs text-slate-200 pl-4 border-l-2 border-amber-500/40 py-0.5">
+                      <span className="font-semibold text-amber-200">{conf.title}: </span>
+                      <span className="text-slate-300">{conf.description} </span>
+                      <span className="text-amber-300 italic">💡 Saran AI: {conf.recommendation}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-400 italic pt-1 border-t border-amber-500/10">
+                  *Pilihan Anda tetap dihormati secara mutlak. AI Creative Context Engine secara otomatis mengorkestrasi dinamika aransemen agar elemen-elemen tersebut tetap harmonis di dalam rekaman.
+                </p>
+              </div>
+            )}
+
+            {/* Toggle Detail Aransemen & Roadmap Emosional */}
+            <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setIsHarmonyDetailsOpen(prev => !prev)}
+                className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1.5 transition-colors"
+              >
+                <span>{isHarmonyDetailsOpen ? '▲ Sembunyikan' : '▼ Tampilkan'} Detail Orkes & Roadmap Emosional ({harmonyAnalysis.emotionalArc.length} Bagian)</span>
+              </button>
+              <span className="text-[11px] text-slate-500">
+                Acoustic Headroom: {harmonyAnalysis.instrumentOrchestration.melodicLeads.length} Lead / {harmonyAnalysis.instrumentOrchestration.harmonicBed.length} Harmoni / {harmonyAnalysis.instrumentOrchestration.rhythmSection.length} Ritme
+              </span>
+            </div>
+
+            {/* Collapsible Roadmap & Acoustic Allocation */}
+            {isHarmonyDetailsOpen && (
+              <div className="mt-4 space-y-4 pt-2 border-t border-indigo-500/10 animate-in fade-in">
+                {/* Acoustic Headroom Allocation */}
+                <div className="p-3 rounded-lg bg-slate-800/60 border border-white/5 space-y-2">
+                  <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <span>🎛️</span> Alokasi Frekuensi & Headroom Akustik (Mixing Architecture)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div className="bg-slate-900/50 p-2 rounded border border-white/5">
+                      <span className="text-slate-400 block font-medium">Low & Rhythm:</span>
+                      <span className="text-slate-200">
+                        {harmonyAnalysis.instrumentOrchestration.rhythmSection.length > 0 
+                          ? harmonyAnalysis.instrumentOrchestration.rhythmSection.join(', ') 
+                          : 'Bass & Drums default (terkunci ke groove)'}
+                      </span>
+                    </div>
+                    <div className="bg-slate-900/50 p-2 rounded border border-white/5">
+                      <span className="text-slate-400 block font-medium">Mid Harmonic Bed:</span>
+                      <span className="text-slate-200">
+                        {harmonyAnalysis.instrumentOrchestration.harmonicBed.length > 0 
+                          ? harmonyAnalysis.instrumentOrchestration.harmonicBed.join(', ') 
+                          : 'Chords & Pads teralokasi di stereo field'}
+                      </span>
+                    </div>
+                    <div className="bg-slate-900/50 p-2 rounded border border-white/5">
+                      <span className="text-slate-400 block font-medium">High / Melodic Leads:</span>
+                      <span className="text-slate-200">
+                        {harmonyAnalysis.instrumentOrchestration.melodicLeads.length > 0 
+                          ? harmonyAnalysis.instrumentOrchestration.melodicLeads.join(', ') 
+                          : 'Vocal lead prioritas utama'}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-indigo-300 italic">
+                    ℹ️ {harmonyAnalysis.instrumentOrchestration.acousticHeadroomAdvice}
+                  </p>
+                </div>
+
+                {/* Sectional Emotional Progression Roadmap */}
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <span>📈</span> Roadmap Perkembangan Emosional & Dinamika Musikal (Section-by-Section)
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                    {harmonyAnalysis.emotionalArc.map((sec, idx) => (
+                      <div key={idx} className="p-2.5 rounded-lg bg-slate-800/40 border border-white/5 space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-white uppercase tracking-wider">{sec.section}</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-mono">
+                            {sec.arrangementDensity}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-300">
+                          <strong>Dinamika:</strong> {sec.emotionalDynamic}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          <strong>Peran Musik:</strong> {sec.musicalRole}
+                        </div>
+                        <div className="text-[11px] text-indigo-200/90 italic">
+                          <strong>Vokal:</strong> {sec.vocalInstruction}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           
           <div className="flex items-center gap-3 mt-8">

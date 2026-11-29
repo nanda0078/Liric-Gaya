@@ -1,6 +1,11 @@
 
 // Fix: Use @google/genai guidelines for model interaction and Type usage.
 import { GoogleGenAI, Type } from "@google/genai";
+import {
+  analyzeMusicalHarmony,
+  buildCentralCreativeDirective,
+  FullAppMusicalConfig
+} from "./musicalHarmonyEngine";
 import { 
   StyleOption, 
   GenerationResponse, 
@@ -812,9 +817,53 @@ export const generateLyricsAndPrompt = async (
       rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Featured Rap Flow], [Chorus - ${mainLeadTag}]`;
     }
   }
+
+  // Central Creative Context Engine (V1.2) - Intelligent Musical Harmony
+  const musicalConfig: FullAppMusicalConfig = {
+    style,
+    customStyle,
+    genreRemixes,
+    instruments,
+    isInstrumentalOn,
+    isPureInstrumentalOn,
+    isFixedTempoOn,
+    isCleanStudioMode,
+    isAmbientCinematicOn,
+    isSparseLyricsOn,
+    isHumanTouchOn,
+    isVerseFlowOptimizerOn,
+    isRepetitiveChantOn,
+    isInterludeOn,
+    isSmoothVocalOn,
+    isHarmoniesOn,
+    isAdLibsOn,
+    isBackingVocalsOn,
+    isAtmosphericVocalsOn,
+    isModularPresetOn,
+    modularPresets,
+    isVocalFormationOn,
+    vocalFormation,
+    isMaleVocalTypeOn,
+    maleVocalType,
+    customMaleVocalType,
+    isFemaleVocalTypeOn,
+    femaleVocalType,
+    customFemaleVocalType,
+    isMultilingualOn,
+    primaryLanguage,
+    secondaryLanguages,
+    rapVocalType,
+    customRapVocal,
+    songStructure,
+  };
+
+  const harmonyAnalysis = analyzeMusicalHarmony(musicalConfig);
+  const centralCreativeDirective = buildCentralCreativeDirective(harmonyAnalysis);
     
   let userPrompt = `
     Act as an elite world-class music producer, lyricist, and director. Create a high-fidelity music generation prompt and refined lyrics based on the following complete configuration:
+
+    ${centralCreativeDirective}
 
     SONG BASELINE:
     - Primary Style/Genre: ${styleLabel}
@@ -1142,7 +1191,8 @@ export const generateLyricsAndPrompt = async (
 Your mission:
 1. CRAFT DYNAMIC, PROFESSIONAL LYRICS: If lyric modification is permitted, write high-impact, singable, emotionally convincing lyrics applying all active stylistic guidelines (Rhyme Scheme, Genre Remix diction, Human Touch authenticity, Verse Flow syllable balance, Imagery, and Layering tags). If verbatim original lyrics lock is active, respect the exact words. If pure instrumental is active, output the instrumental roadmap.
 2. COMPOSE WORLD-CLASS SUNO PROMPTS: Generate definitive, studio-grade musical prompts ('musicPrompt', 'optimizedPrompt', 'musicPromptSummary') that seamlessly weave genre fusion, BPM tempo discipline, acoustic space (studio dry vs ambient cinematic), instrument orchestration, and vocal characterization into a cohesive sonic masterpiece.
-3. UNIQUE TITLE: Create a fresh, memorable, and powerful songTitle inspired by the core emotional hook of the chorus, strictly avoiding generic or repetitive titles.`
+3. UNIQUE TITLE: Create a fresh, memorable, and powerful songTitle inspired by the core emotional hook of the chorus, strictly avoiding generic or repetitive titles.
+4. CENTRAL CREATIVE CONTEXT HARMONY (V1.2): Unify all active features into ONE COHESIVE MUSICAL IDENTITY. Ensure the sectional arrangement progression (Intro -> Verse -> Pre-Chorus -> Chorus -> Bridge -> Final Chorus -> Outro), instrument frequency headroom, tempo pacing, and vocal roles form a seamless, Grammy-caliber production with ZERO sonic contradiction.`
       },
     });
 
