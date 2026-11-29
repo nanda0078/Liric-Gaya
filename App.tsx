@@ -122,6 +122,9 @@ export default function App() {
   const [secondaryLanguages, setSecondaryLanguages] = useState<LanguageOption[]>([]);
   // Enhanced Multilingual States (V1.1)
   const [isMultilingualAdvancedOpen, setIsMultilingualAdvancedOpen] = useState(false);
+  const [isSecondaryLangOpen, setIsSecondaryLangOpen] = useState(false);
+  const [secondaryLangSearch, setSecondaryLangSearch] = useState('');
+  const secondaryLangRef = useRef<HTMLDivElement>(null);
   const [languageMixingPattern, setLanguageMixingPattern] = useState<LanguageMixingPattern>(LanguageMixingPattern.AI_DYNAMIC);
   const [languageRatio, setLanguageRatio] = useState<LanguageRatio>(LanguageRatio.AI_BALANCED);
   const [customLanguageRatio, setCustomLanguageRatio] = useState('');
@@ -211,6 +214,9 @@ export default function App() {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsShortcutsOpen(false);
+      }
+      if (secondaryLangRef.current && !secondaryLangRef.current.contains(event.target as Node)) {
+        setIsSecondaryLangOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -553,6 +559,8 @@ export default function App() {
     setCustomVocalGender('');
     setPrimaryLanguage(LanguageOption.INDONESIA);
     setSecondaryLanguages([]);
+    setIsSecondaryLangOpen(false);
+    setSecondaryLangSearch('');
     setIsMultilingualAdvancedOpen(false);
     setLanguageMixingPattern(LanguageMixingPattern.AI_DYNAMIC);
     setLanguageRatio(LanguageRatio.AI_BALANCED);
@@ -1155,77 +1163,183 @@ export default function App() {
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5a18.022 18.022 0 01-3.827-5.802M10.403 6.052a18.01 18.01 0 014.715 5.248M7.75 18.5a18.053 18.053 0 01-3.673-5.5m1.396-3a18.013 18.013 0 015.927 2.181" /></svg>
                     1. Pengaturan Bahasa (Target)
                   </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Bahasa Utama</label>
                       <div className="relative">
-                        <select value={primaryLanguage} onChange={(e) => setPrimaryLanguage(e.target.value as LanguageOption)} className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all">
-                          {Object.entries(LANGUAGE_LABELS).filter(([v]) => v !== LanguageOption.AUTO).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        <select 
+                          value={primaryLanguage} 
+                          onChange={(e) => setPrimaryLanguage(e.target.value as LanguageOption)} 
+                          className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                        >
+                          {Object.entries(LANGUAGE_LABELS).filter(([v]) => v !== LanguageOption.AUTO).map(([value, label]) => (
+                            <option key={value} value={value} className="bg-slate-900 text-slate-200">{label}</option>
+                          ))}
                         </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
                         </div>
                       </div>
                     </div>
-                    <div>
+
+                    <div className="relative" ref={secondaryLangRef}>
                       <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Bahasa Campuran (Tambahan)</label>
-                      <div className="flex flex-wrap gap-2">
-                        {Object.entries(LANGUAGE_LABELS)
-                          .filter(([v]) => v !== LanguageOption.AUTO)
-                          .map(([value, label]) => (
-                            <InstrumentChip 
-                              key={value} 
-                              label={label} 
-                              selected={secondaryLanguages.includes(value as LanguageOption)} 
-                              onClick={() => handleSecondaryLanguageToggle(value as LanguageOption)} 
-                            />
-                        ))}
+                      
+                      {/* Multi-Select Trigger Dropdown */}
+                      <div 
+                        onClick={() => setIsSecondaryLangOpen(!isSecondaryLangOpen)}
+                        className={`w-full min-h-[38px] bg-slate-900 border rounded-xl px-3 py-1.5 text-xs flex items-center justify-between cursor-pointer transition-all ${
+                          isSecondaryLangOpen 
+                            ? 'border-violet-500 ring-2 ring-violet-500/30' 
+                            : 'border-white/10 hover:border-white/20'
+                        }`}
+                      >
+                        <div className="flex flex-wrap gap-1 items-center flex-1 pr-2">
+                          {secondaryLanguages.length === 0 ? (
+                            <span className="text-slate-500 text-xs">Pilih bahasa campuran (multi-select)...</span>
+                          ) : (
+                            secondaryLanguages.map((lang) => (
+                              <span 
+                                key={lang} 
+                                className="inline-flex items-center gap-1 bg-violet-600/30 text-violet-300 border border-violet-500/40 text-[10px] px-2 py-0.5 rounded-md font-medium"
+                              >
+                                {LANGUAGE_LABELS[lang].split(' ')[0]}
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSecondaryLanguageToggle(lang);
+                                  }}
+                                  className="hover:text-red-300 ml-0.5 font-bold"
+                                  title="Hapus bahasa ini"
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            ))
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0 text-slate-400">
+                          {secondaryLanguages.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSecondaryLanguages([]);
+                              }}
+                              className="p-1 hover:text-red-400 text-xs transition-colors"
+                              title="Hapus Semua Pilihan"
+                            >
+                              ×
+                            </button>
+                          )}
+                          <svg className={`w-4 h-4 transition-transform duration-200 ${isSecondaryLangOpen ? 'rotate-180 text-violet-400' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
                       </div>
+
+                      {/* Dropdown Menu Popover */}
+                      {isSecondaryLangOpen && (
+                        <div className="absolute z-50 left-0 right-0 mt-1.5 bg-slate-900 border border-violet-500/40 rounded-xl shadow-2xl p-2 max-h-60 overflow-y-auto custom-scrollbar animate-in fade-in zoom-in-95">
+                          <div className="px-1 pb-2 mb-1 border-b border-white/5">
+                            <input
+                              type="text"
+                              value={secondaryLangSearch}
+                              onChange={(e) => setSecondaryLangSearch(e.target.value)}
+                              placeholder="Cari bahasa..."
+                              className="w-full bg-slate-950 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-500"
+                              onClick={(e) => e.stopPropagation()}
+                            />
+                          </div>
+
+                          <div className="space-y-0.5">
+                            {Object.entries(LANGUAGE_LABELS)
+                              .filter(([v]) => v !== LanguageOption.AUTO)
+                              .filter(([_, label]) => label.toLowerCase().includes(secondaryLangSearch.toLowerCase()))
+                              .map(([value, label]) => {
+                                const isSelected = secondaryLanguages.includes(value as LanguageOption);
+                                return (
+                                  <div
+                                    key={value}
+                                    onClick={() => handleSecondaryLanguageToggle(value as LanguageOption)}
+                                    className={`flex items-center justify-between px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                                      isSelected 
+                                        ? 'bg-violet-600/20 text-violet-200 font-semibold' 
+                                        : 'hover:bg-white/5 text-slate-300'
+                                    }`}
+                                  >
+                                    <span>{label}</span>
+                                    <input 
+                                      type="checkbox" 
+                                      checked={isSelected} 
+                                      readOnly 
+                                      className="rounded border-white/20 text-violet-600 focus:ring-violet-500 bg-slate-800 pointer-events-none"
+                                    />
+                                  </div>
+                                );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
 
                 {/* 2. SEKSI GAYA (HOW) */}
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <h4 className="text-xs font-bold text-accent mb-4 uppercase tracking-widest flex items-center gap-2">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                  <h4 className="text-xs font-bold text-accent mb-3 uppercase tracking-widest flex items-center gap-2">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
                     2. Tipe Penyampaian & Alur Lirik
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {Object.entries(MULTILINGUAL_TYPE_LABELS).map(([value, label]) => (
-                      <div 
-                        key={value}
-                        onClick={() => setMultilingualType(value as MultilingualType)}
-                        className={`p-3 rounded-xl border transition-all duration-300 cursor-pointer flex items-center gap-3 ${multilingualType === value ? 'bg-accent/20 border-accent shadow-lg' : 'bg-slate-900/50 border-white/5 hover:border-white/20'}`}
-                      >
-                        <div className={`w-3 h-3 rounded-full shrink-0 ${multilingualType === value ? 'bg-accent shadow-[0_0_10px_rgba(124,58,237,1)]' : 'bg-slate-700'}`}></div>
-                        <span className={`text-[11px] font-bold uppercase tracking-tight ${multilingualType === value ? 'text-white' : 'text-slate-400'}`}>{label}</span>
-                      </div>
-                    ))}
+                  <div className="relative">
+                    <select 
+                      value={multilingualType} 
+                      onChange={(e) => setMultilingualType(e.target.value as MultilingualType)} 
+                      className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                    >
+                      {Object.entries(MULTILINGUAL_TYPE_LABELS).map(([value, label]) => (
+                        <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                    </div>
                   </div>
                 </div>
 
                 {/* 3. SEKSI KARAKTER (WHO) */}
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10">
-                  <h4 className="text-xs font-bold text-accent mb-4 uppercase tracking-widest flex items-center gap-2">
+                  <h4 className="text-xs font-bold text-accent mb-3 uppercase tracking-widest flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                     3. Karakter & Intensitas Vokal
                   </h4>
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 mb-3 uppercase tracking-widest">Jenis Vokal Dasar</label>
-                      <div className="flex flex-wrap gap-2">
-                        {Object.entries(VOCAL_GENDER_LABELS).map(([value, label]) => (
-                          <InstrumentChip 
-                            key={value} 
-                            label={label} 
-                            selected={vocalGender === value} 
-                            onClick={() => setVocalGender(vocalGender === value ? undefined : (value as VocalGender))} 
-                          />
-                        ))}
+                      <label className="block text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Jenis Vokal Dasar</label>
+                      <div className="relative">
+                        <select
+                          value={vocalGender || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setVocalGender(val ? (val as VocalGender) : undefined);
+                          }}
+                          className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                        >
+                          <option value="" className="bg-slate-900 text-slate-400">Otomatis (Sesuai Gaya Musik)</option>
+                          <option value={VocalGender.MALE} className="bg-slate-900 text-slate-200">{VOCAL_GENDER_LABELS[VocalGender.MALE]}</option>
+                          <option value={VocalGender.FEMALE} className="bg-slate-900 text-slate-200">{VOCAL_GENDER_LABELS[VocalGender.FEMALE]}</option>
+                          <option value={VocalGender.CUSTOM} className="bg-slate-900 text-slate-200">{VOCAL_GENDER_LABELS[VocalGender.CUSTOM]}</option>
+                        </select>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                        </div>
                       </div>
                       {vocalGender === VocalGender.CUSTOM && (
-                        <div className="mt-4 animate-in fade-in slide-in-from-top-2">
+                        <div className="mt-3 animate-in fade-in slide-in-from-top-2">
                           <textarea 
                             value={customVocalGender} 
                             onChange={(e) => setCustomVocalGender(e.target.value)} 
@@ -1236,25 +1350,30 @@ export default function App() {
                       )}
                     </div>
 
-                    <div className="p-4 bg-slate-900/50 rounded-xl border border-blue-500/20">
-                      <div className="flex items-center justify-between mb-3">
+                    <div className="p-3.5 bg-slate-900/50 rounded-xl border border-blue-500/20">
+                      <div className="flex items-center justify-between mb-2">
                          <div className="flex flex-col">
                             <span className="text-xs font-bold text-slate-200">Tambahkan Bait Rap Emosional (Versi Pendek)</span>
                             <p className="text-[10px] text-slate-500 italic">Disisipkan pada Bait 2 (BPM 72).</p>
                          </div>
                          <Toggle checked={isEmotionalRapOn} onChange={setIsEmotionalRapOn} />
                       </div>
-                      <div className={`transition-all duration-300 overflow-visible ${isEmotionalRapOn ? 'max-h-[500px] opacity-100 mt-4' : 'max-h-0 opacity-0'}`}>
-                         <div className="flex flex-wrap gap-2">
-                            {Object.entries(EMOTIONAL_RAP_LABELS).map(([value, label]) => (
-                              <InstrumentChip 
-                                key={value} 
-                                label={label} 
-                                selected={emotionalRapVariant === value} 
-                                onClick={() => setEmotionalRapVariant(value as EmotionalRapVariant)}
-                                description={EMOTIONAL_RAP_DESCRIPTIONS[value as EmotionalRapVariant]}
-                              />
-                            ))}
+                      <div className={`transition-all duration-300 overflow-visible ${isEmotionalRapOn ? 'max-h-[200px] opacity-100 mt-3' : 'max-h-0 opacity-0'}`}>
+                         <div className="relative">
+                            <select
+                              value={emotionalRapVariant}
+                              onChange={(e) => setEmotionalRapVariant(e.target.value as EmotionalRapVariant)}
+                              className="w-full appearance-none bg-slate-950 border border-white/10 text-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-violet-500 cursor-pointer font-medium"
+                            >
+                              {Object.entries(EMOTIONAL_RAP_LABELS).map(([value, label]) => (
+                                <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                                  {label} — {EMOTIONAL_RAP_DESCRIPTIONS[value as EmotionalRapVariant]}
+                                </option>
+                              ))}
+                            </select>
+                            <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                            </div>
                          </div>
                       </div>
                     </div>
@@ -1293,65 +1412,53 @@ export default function App() {
                   </div>
 
                   {isMultilingualAdvancedOpen && (
-                    <div className="mt-6 pt-5 border-t border-white/5 space-y-6 animate-in fade-in slide-in-from-top-2">
+                    <div className="mt-5 pt-5 border-t border-white/5 space-y-4 animate-in fade-in slide-in-from-top-2">
                       {/* A. POLA PENCAMPURAN BAHASA */}
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            A. Pola Pencampuran Bahasa (Language Mixing Pattern)
-                          </label>
-                          <span className="text-[10px] text-accent font-mono">
-                            {LANGUAGE_MIXING_PATTERN_LABELS[languageMixingPattern]}
-                          </span>
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+                          A. Pola Pencampuran Bahasa (Language Mixing Pattern)
+                        </label>
+                        <div className="relative">
+                          <select
+                            value={languageMixingPattern}
+                            onChange={(e) => setLanguageMixingPattern(e.target.value as LanguageMixingPattern)}
+                            className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                          >
+                            {Object.entries(LANGUAGE_MIXING_PATTERN_LABELS).map(([value, label]) => (
+                              <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                          </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-                          {Object.entries(LANGUAGE_MIXING_PATTERN_LABELS).map(([value, label]) => (
-                            <div
-                              key={value}
-                              onClick={() => setLanguageMixingPattern(value as LanguageMixingPattern)}
-                              className={`p-2.5 rounded-xl border cursor-pointer transition-all ${
-                                languageMixingPattern === value
-                                  ? 'bg-accent/20 border-accent text-white shadow-[0_0_12px_rgba(124,58,237,0.3)]'
-                                  : 'bg-slate-900/40 border-white/5 text-slate-400 hover:border-white/20 hover:text-slate-200'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2 mb-1">
-                                <div className={`w-2 h-2 rounded-full ${languageMixingPattern === value ? 'bg-accent shadow-[0_0_8px_rgba(124,58,237,1)]' : 'bg-slate-700'}`}></div>
-                                <span className="text-[11px] font-bold">{label}</span>
-                              </div>
-                              <p className="text-[9px] text-slate-500 leading-tight">
-                                {LANGUAGE_MIXING_PATTERN_DESCRIPTIONS[value as LanguageMixingPattern]}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
+                        <p className="text-[10px] text-slate-500 mt-1 italic">
+                          {LANGUAGE_MIXING_PATTERN_DESCRIPTIONS[languageMixingPattern]}
+                        </p>
                       </div>
 
                       {/* B. PROPORSI PENGGUNAAN BAHASA */}
                       <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                            B. Proporsi Penggunaan Bahasa (Language Ratio Target)
-                          </label>
-                          <span className="text-[10px] text-accent font-mono">
-                            {LANGUAGE_RATIO_LABELS[languageRatio]}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-2 mb-2">
-                          {Object.entries(LANGUAGE_RATIO_LABELS).map(([value, label]) => (
-                            <button
-                              key={value}
-                              type="button"
-                              onClick={() => setLanguageRatio(value as LanguageRatio)}
-                              className={`text-xs px-3 py-1.5 rounded-xl border transition-all ${
-                                languageRatio === value
-                                  ? 'bg-accent text-white border-accent shadow-md font-bold'
-                                  : 'bg-slate-900/60 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
-                              }`}
-                            >
-                              {label}
-                            </button>
-                          ))}
+                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+                          B. Proporsi Penggunaan Bahasa (Language Ratio Target)
+                        </label>
+                        <div className="relative">
+                          <select
+                            value={languageRatio}
+                            onChange={(e) => setLanguageRatio(e.target.value as LanguageRatio)}
+                            className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                          >
+                            {Object.entries(LANGUAGE_RATIO_LABELS).map(([value, label]) => (
+                              <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                                {label}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                          </div>
                         </div>
                         {languageRatio === LanguageRatio.CUSTOM && (
                           <div className="mt-2">
@@ -1359,7 +1466,7 @@ export default function App() {
                               type="text"
                               value={customLanguageRatio}
                               onChange={(e) => setCustomLanguageRatio(e.target.value)}
-                              placeholder="Misal: Utama 60% : Campuran 40% (atau sebutkan target spesifik)..."
+                              placeholder="Misal: Utama 60% : Campuran 40% (atau target persentase spesifik)..."
                               className="w-full bg-slate-950/60 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-accent"
                             />
                           </div>
@@ -1371,7 +1478,7 @@ export default function App() {
 
                       {/* C. PENEMPATAN BAHASA BERDASARKAN STRUKTUR LAGU */}
                       <div>
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center justify-between mb-1.5">
                           <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                             C. Penempatan Bahasa Berdasarkan Bagian Lagu (Section Mapping)
                           </label>
@@ -1385,8 +1492,8 @@ export default function App() {
                             </button>
                           )}
                         </div>
-                        <p className="text-[10px] text-slate-500 mb-3">
-                          Tentukan bahasa spesifik per bagian, atau biarkan kosong agar AI mengaturnya secara dinamis mengikuti klimaks lagu.
+                        <p className="text-[10px] text-slate-500 mb-2.5">
+                          Tentukan bahasa spesifik per bagian, atau biarkan kosong agar AI mengaturnya secara dinamis.
                         </p>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {STANDARD_MULTILINGUAL_SECTIONS.map((section) => {
@@ -1398,96 +1505,101 @@ export default function App() {
                             return (
                               <div key={section} className="p-2 bg-slate-900/60 rounded-xl border border-white/5">
                                 <span className="text-[10px] font-bold text-slate-300 block mb-1">[{section}]</span>
-                                <select
-                                  value={languageSectionMapping[section] || 'auto'}
-                                  onChange={(e) => {
-                                    const val = e.target.value;
-                                    setLanguageSectionMapping(prev => ({
-                                      ...prev,
-                                      [section]: val === 'auto' ? undefined : val
-                                    }));
-                                  }}
-                                  className="w-full bg-slate-950 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-accent"
-                                >
-                                  {availableLangs.map((l) => (
-                                    <option key={l.key} value={l.key}>{l.label}</option>
-                                  ))}
-                                </select>
+                                <div className="relative">
+                                  <select
+                                    value={languageSectionMapping[section] || 'auto'}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setLanguageSectionMapping(prev => ({
+                                        ...prev,
+                                        [section]: val === 'auto' ? undefined : val
+                                      }));
+                                    }}
+                                    className="w-full appearance-none bg-slate-950 border border-white/10 rounded-lg pl-2 pr-6 py-1.5 text-[11px] text-slate-200 focus:outline-none focus:border-violet-500 cursor-pointer"
+                                  >
+                                    {availableLangs.map((l) => (
+                                      <option key={l.key} value={l.key} className="bg-slate-900 text-slate-200">{l.label}</option>
+                                    ))}
+                                  </select>
+                                  <div className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                                  </div>
+                                </div>
                               </div>
                             );
                           })}
                         </div>
                       </div>
 
-                      {/* E & F. TRANSISI & PELAFALAN */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        {/* E. GAYA TRANSISI BAHASA */}
+                      {/* D, E, F. TRANSISI, PELAFALAN, & KARAKTER BAHASA */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {/* D. GAYA TRANSISI BAHASA */}
                         <div>
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">
-                            E. Gaya Transisi Bahasa (Transition Style)
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+                            D. Gaya Transisi Bahasa (Transition Style)
                           </label>
-                          <div className="flex flex-wrap gap-1.5">
-                            {Object.entries(LANGUAGE_TRANSITION_STYLE_LABELS).map(([value, label]) => (
-                              <button
-                                key={value}
-                                type="button"
-                                onClick={() => setLanguageTransitionStyle(value as LanguageTransitionStyle)}
-                                className={`text-[10px] px-2.5 py-1.5 rounded-lg border transition-all ${
-                                  languageTransitionStyle === value
-                                    ? 'bg-violet-600/30 text-violet-300 border-violet-500/50 font-bold'
-                                    : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* F. KONTROL PELAFALAN & FONETIK */}
-                        <div>
-                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">
-                            F. Kontrol Pelafalan & Fonetik (Pronunciation)
-                          </label>
-                          <div className="flex flex-wrap gap-1.5">
-                            {Object.entries(MULTILINGUAL_PRONUNCIATION_LABELS).map(([value, label]) => (
-                              <button
-                                key={value}
-                                type="button"
-                                onClick={() => setMultilingualPronunciation(value as MultilingualPronunciation)}
-                                className={`text-[10px] px-2.5 py-1.5 rounded-lg border transition-all ${
-                                  multilingualPronunciation === value
-                                    ? 'bg-blue-600/30 text-blue-300 border-blue-500/50 font-bold'
-                                    : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* G. KARAKTER BAHASA LIRIK */}
-                      <div>
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-2">
-                          G. Karakter Bahasa Lirik (Lyrical Language Character)
-                        </label>
-                        <div className="flex flex-wrap gap-1.5">
-                          {Object.entries(LYRICAL_LANGUAGE_CHARACTER_LABELS).map(([value, label]) => (
-                            <button
-                              key={value}
-                              type="button"
-                              onClick={() => setLyricalLanguageCharacter(value as LyricalLanguageCharacter)}
-                              className={`text-[10px] px-2.5 py-1.5 rounded-lg border transition-all ${
-                                lyricalLanguageCharacter === value
-                                  ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50 font-bold'
-                                  : 'bg-white/5 text-slate-400 border-white/5 hover:bg-white/10 hover:text-white'
-                              }`}
+                          <div className="relative">
+                            <select
+                              value={languageTransitionStyle}
+                              onChange={(e) => setLanguageTransitionStyle(e.target.value as LanguageTransitionStyle)}
+                              className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
                             >
-                              {label}
-                            </button>
-                          ))}
+                              {Object.entries(LANGUAGE_TRANSITION_STYLE_LABELS).map(([value, label]) => (
+                                <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                                  {label}
+                                </option>
+                              ))}
+                            </select>
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* E. KONTROL PELAFALAN & FONETIK */}
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+                            E. Kontrol Pelafalan & Fonetik (Pronunciation)
+                          </label>
+                          <div className="relative">
+                            <select
+                              value={multilingualPronunciation}
+                              onChange={(e) => setMultilingualPronunciation(e.target.value as MultilingualPronunciation)}
+                              className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                            >
+                              {Object.entries(MULTILINGUAL_PRONUNCIATION_LABELS).map(([value, label]) => (
+                                <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                                  {label}
+                                </option>
+                              ))}
+                            </select>
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* F. KARAKTER BAHASA LIRIK */}
+                        <div>
+                          <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
+                            F. Karakter Bahasa Lirik (Lyrical Language Character)
+                          </label>
+                          <div className="relative">
+                            <select
+                              value={lyricalLanguageCharacter}
+                              onChange={(e) => setLyricalLanguageCharacter(e.target.value as LyricalLanguageCharacter)}
+                              className="w-full appearance-none bg-slate-900 border border-white/10 text-slate-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all cursor-pointer font-medium"
+                            >
+                              {Object.entries(LYRICAL_LANGUAGE_CHARACTER_LABELS).map(([value, label]) => (
+                                <option key={value} value={value} className="bg-slate-900 text-slate-200">
+                                  {label}
+                                </option>
+                              ))}
+                            </select>
+                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                            </div>
+                          </div>
                         </div>
                       </div>
 
