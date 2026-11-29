@@ -469,6 +469,148 @@ export const generateCustomRemixSuggestions = async (
   }
 };
 
+/**
+ * CRITICAL POST-GENERATION SANITIZER:
+ * Enforces explicit gender tags for Rap Vocal and Main Vocal across lyrics and Suno prompts,
+ * eliminating generic markers like [Rap Vocal Flow], [Rap Bridge], etc. without altering lyric content.
+ */
+export function sanitizeRapVocalTags(
+  lyrics: string,
+  musicPrompt: string,
+  optimizedPrompt: string,
+  musicPromptSummary: string,
+  rapVocalType: RapVocalType,
+  isMultilingualOn: boolean,
+  mainLeadTag: string
+): {
+  modifiedLyrics: string;
+  musicPrompt: string;
+  optimizedPrompt: string;
+  musicPromptSummary: string;
+} {
+  if (!isMultilingualOn || !lyrics) {
+    return {
+      modifiedLyrics: lyrics,
+      musicPrompt,
+      optimizedPrompt,
+      musicPromptSummary,
+    };
+  }
+
+  let sanitizedLyrics = lyrics;
+  let sanitizedMusicPrompt = musicPrompt;
+  let sanitizedOptimizedPrompt = optimizedPrompt;
+  let sanitizedSummary = musicPromptSummary;
+
+  // 1. Process FEMALE Rap Vocal
+  if (rapVocalType === RapVocalType.FEMALE) {
+    sanitizedLyrics = sanitizedLyrics
+      // [Verse X - Rap Vocal Flow] -> [Verse X - Female Rap Flow]
+      .replace(/\[(Verse\s*\d*)\s*-\s*Rap(?:\s*Vocal)?\s*Flow\]/gi, '[$1 - Female Rap Flow]')
+      // [Verse X - Rap Vocal] / [Verse X - Rap] -> [Verse X - Female Rap Flow]
+      .replace(/\[(Verse\s*\d*)\s*-\s*Rap(?:\s*Vocal)?\]/gi, '[$1 - Female Rap Flow]')
+      // [Rap Vocal Flow] / [Rap Flow] -> [Female Rap Flow]
+      .replace(/\[Rap(?:\s*Vocal)?\s*Flow\]/gi, '[Female Rap Flow]')
+      // [Rap Vocal Delivery] / [Rap Delivery] -> [Female Rap Delivery]
+      .replace(/\[Rap(?:\s*Vocal)?\s*Delivery\]/gi, '[Female Rap Delivery]')
+      // [Rap Vocal Cadence] / [Rap Cadence] -> [Female Rap Cadence]
+      .replace(/\[Rap(?:\s*Vocal)?\s*Cadence\]/gi, '[Female Rap Cadence]')
+      // [Rap Vocal] / [Rap Vocals] -> [Female Rap Vocal]
+      .replace(/\[Rap\s*Vocals?\]/gi, '[Female Rap Vocal]')
+      // [Rap Bridge] / [Bridge - Rap Vocal...] -> [Female Rap Bridge]
+      .replace(/\[(?:Rap\s*Bridge|Bridge\s*-\s*Rap(?:\s*Vocal)?[^\]]*)\]/gi, '[Female Rap Bridge]')
+      // [Rap Breakdown] / [Breakdown - Rap...] -> [Female Rap Breakdown]
+      .replace(/\[(?:Rap\s*Breakdown|Breakdown\s*-\s*Rap(?:\s*Vocal)?[^\]]*)\]/gi, '[Female Rap Breakdown]')
+      // [Rap Outro] / [Outro - Rap...] -> [Female Rap Outro]
+      .replace(/\[(?:Rap\s*Outro|Outro\s*-\s*Rap(?:\s*Vocal)?\s*Outro)\]/gi, '[Female Rap Outro]')
+      // [Rap Verse X] -> [Female Rap Verse X]
+      .replace(/\[Rap\s*Verse(\s*\d*)\]/gi, '[Female Rap Verse$1]')
+      // [Rap Hook] -> [Female Rap Hook]
+      .replace(/\[Rap\s*Hook\]/gi, '[Female Rap Hook]')
+      // [Rap Interlude] -> [Female Rap Interlude]
+      .replace(/\[Rap\s*Interlude\]/gi, '[Female Rap Interlude]')
+      // [Rap Ad-lib] -> [Female Rap Ad-lib]
+      .replace(/\[Rap\s*Ad-lib\]/gi, '[Female Rap Ad-lib]')
+      // (rap ad-lib: ...) -> (female rap ad-lib: ...)
+      .replace(/\((?:rap\s+ad-lib|ad-lib\s+rap):/gi, '(female rap ad-lib:')
+      // Outro / Chorus collaboration tags with Main Vocal
+      .replace(/\[Outro\s*-\s*(?:Main\s*Vocal|Lead\s*Vocals?)\s*&\s*Rap(?:\s*Vocal)?[^\]]*\]/gi, `[Outro - ${mainLeadTag} & Female Rap Outro]`)
+      .replace(/\[Chorus\s*-\s*(?:Main\s*Vocal|Lead\s*Vocals?)\s*&\s*Rap(?:\s*Vocal)?[^\]]*\]/gi, `[Chorus - ${mainLeadTag} & Female Rap Harmonies]`)
+      // Generic [Verse 1 - Main Vocal] -> [Verse 1 - {mainLeadTag}]
+      .replace(/\[(Verse\s*1)\s*-\s*(?:Main\s*Vocal|Lead\s*Vocal)\]/gi, `[$1 - ${mainLeadTag}]`);
+
+    const femaleRapDesc = "distinct Female Rap Vocalist, expressive female rap delivery, rhythmic and melodic rap flow, clear contrast between melodic singing and female rhythmic rap performance";
+    
+    if (sanitizedMusicPrompt && !/female\s*rap/i.test(sanitizedMusicPrompt)) {
+      sanitizedMusicPrompt += ` | Vocals: Features ${mainLeadTag} alongside a ${femaleRapDesc}.`;
+    }
+    if (sanitizedOptimizedPrompt && !/female\s*rap/i.test(sanitizedOptimizedPrompt)) {
+      sanitizedOptimizedPrompt += ` The track features a dynamic interplay between ${mainLeadTag} and a distinct Female Rap Vocalist delivering expressive rhythmic cadences and bilingual flow.`;
+    }
+    if (sanitizedSummary && !/female\s*rap/i.test(sanitizedSummary)) {
+      sanitizedSummary += ` | Vocals: ${mainLeadTag} + Female Rap Vocalist.`;
+    }
+  }
+
+  // 2. Process MALE Rap Vocal
+  else if (rapVocalType === RapVocalType.MALE) {
+    sanitizedLyrics = sanitizedLyrics
+      .replace(/\[(Verse\s*\d*)\s*-\s*Rap(?:\s*Vocal)?\s*Flow\]/gi, '[$1 - Male Rap Flow]')
+      .replace(/\[(Verse\s*\d*)\s*-\s*Rap(?:\s*Vocal)?\]/gi, '[$1 - Male Rap Flow]')
+      .replace(/\[Rap(?:\s*Vocal)?\s*Flow\]/gi, '[Male Rap Flow]')
+      .replace(/\[Rap(?:\s*Vocal)?\s*Delivery\]/gi, '[Male Rap Delivery]')
+      .replace(/\[Rap(?:\s*Vocal)?\s*Cadence\]/gi, '[Male Rap Cadence]')
+      .replace(/\[Rap\s*Vocals?\]/gi, '[Male Rap Vocal]')
+      .replace(/\[(?:Rap\s*Bridge|Bridge\s*-\s*Rap(?:\s*Vocal)?[^\]]*)\]/gi, '[Male Rap Bridge]')
+      .replace(/\[(?:Rap\s*Breakdown|Breakdown\s*-\s*Rap(?:\s*Vocal)?[^\]]*)\]/gi, '[Male Rap Breakdown]')
+      .replace(/\[(?:Rap\s*Outro|Outro\s*-\s*Rap(?:\s*Vocal)?\s*Outro)\]/gi, '[Male Rap Outro]')
+      .replace(/\[Rap\s*Verse(\s*\d*)\]/gi, '[Male Rap Verse$1]')
+      .replace(/\[Rap\s*Hook\]/gi, '[Male Rap Hook]')
+      .replace(/\[Rap\s*Interlude\]/gi, '[Male Rap Interlude]')
+      .replace(/\[Rap\s*Ad-lib\]/gi, '[Male Rap Ad-lib]')
+      .replace(/\((?:rap\s+ad-lib|ad-lib\s+rap):/gi, '(male rap ad-lib:')
+      .replace(/\[Outro\s*-\s*(?:Main\s*Vocal|Lead\s*Vocals?)\s*&\s*Rap(?:\s*Vocal)?[^\]]*\]/gi, `[Outro - ${mainLeadTag} & Male Rap Outro]`)
+      .replace(/\[Chorus\s*-\s*(?:Main\s*Vocal|Lead\s*Vocals?)\s*&\s*Rap(?:\s*Vocal)?[^\]]*\]/gi, `[Chorus - ${mainLeadTag} & Male Rap Harmonies]`)
+      .replace(/\[(Verse\s*1)\s*-\s*(?:Main\s*Vocal|Lead\s*Vocal)\]/gi, `[$1 - ${mainLeadTag}]`);
+
+    const maleRapDesc = "distinct Male Rap Vocalist, punchy male rap delivery, rhythmic cadence, clear contrast between melodic singing and male rhythmic rap performance";
+
+    if (sanitizedMusicPrompt && !/male\s*rap/i.test(sanitizedMusicPrompt)) {
+      sanitizedMusicPrompt += ` | Vocals: Features ${mainLeadTag} alongside a ${maleRapDesc}.`;
+    }
+    if (sanitizedOptimizedPrompt && !/male\s*rap/i.test(sanitizedOptimizedPrompt)) {
+      sanitizedOptimizedPrompt += ` The track features a dynamic interplay between ${mainLeadTag} and a distinct Male Rap Vocalist delivering punchy rhythmic cadences and bilingual flow.`;
+    }
+    if (sanitizedSummary && !/male\s*rap/i.test(sanitizedSummary)) {
+      sanitizedSummary += ` | Vocals: ${mainLeadTag} + Male Rap Vocalist.`;
+    }
+  }
+
+  // 3. Process RAP DUET (Male + Female)
+  else if (rapVocalType === RapVocalType.DUET) {
+    sanitizedLyrics = sanitizedLyrics
+      .replace(/\[(Verse\s*\d*)\s*-\s*Rap(?:\s*Vocal)?\s*Flow\]/gi, '[$1 - Rap Duet (Male & Female Rap Flow)]')
+      .replace(/\[Rap(?:\s*Vocal)?\s*Flow\]/gi, '[Rap Duet - Male & Female Rap Flow]')
+      .replace(/\[(?:Rap\s*Bridge|Bridge\s*-\s*Rap(?:\s*Vocal)?[^\]]*)\]/gi, '[Rap Duet Bridge (Male & Female)]')
+      .replace(/\[(?:Rap\s*Outro|Outro\s*-\s*Rap(?:\s*Vocal)?\s*Outro)\]/gi, `[Outro - ${mainLeadTag} & Rap Duet Outro]`);
+  }
+
+  // 4. Process ALTERNATING RAP (Male & Female Call & Response)
+  else if (rapVocalType === RapVocalType.ALTERNATING) {
+    sanitizedLyrics = sanitizedLyrics
+      .replace(/\[(Verse\s*\d*)\s*-\s*Rap(?:\s*Vocal)?\s*Flow\]/gi, '[$1 - Alternating Rap (Male & Female Flow)]')
+      .replace(/\[Rap(?:\s*Vocal)?\s*Flow\]/gi, '[Alternating Rap Flow (Male & Female)]')
+      .replace(/\[(?:Rap\s*Bridge|Bridge\s*-\s*Rap(?:\s*Vocal)?[^\]]*)\]/gi, '[Alternating Rap Bridge (Male & Female)]');
+  }
+
+  return {
+    modifiedLyrics: sanitizedLyrics,
+    musicPrompt: sanitizedMusicPrompt,
+    optimizedPrompt: sanitizedOptimizedPrompt,
+    musicPromptSummary: sanitizedSummary,
+  };
+}
+
 export const generateLyricsAndPrompt = async (
   originalLyrics: string,
   style: StyleOption,
@@ -539,29 +681,135 @@ export const generateLyricsAndPrompt = async (
 
   // Resolve Main Vocal Identity (Preserve 100% existing configuration as SOURCE OF TRUTH)
   const mainVocalParts: string[] = [];
+  let mainGender = "dynamic"; // 'male' | 'female' | 'duet' | 'custom' | 'dynamic'
   if (isVocalFormationOn) {
     mainVocalParts.push(`Formation: ${VOCAL_FORMATION_LABELS[vocalFormation]}`);
+    if (vocalFormation === VocalFormation.SOLO_MALE) mainGender = "male";
+    else if (vocalFormation === VocalFormation.SOLO_FEMALE) mainGender = "female";
+    else if (vocalFormation === VocalFormation.DUET_MIXED || vocalFormation === VocalFormation.DUET_MALE || vocalFormation === VocalFormation.DUET_FEMALE) mainGender = "duet";
   }
   if (isMaleVocalTypeOn) {
     mainVocalParts.push(`Male Voice: ${maleVocalType === MaleVocalType.CUSTOM ? (customMaleVocalType || 'Custom Male Vocal') : MALE_VOCAL_LABELS[maleVocalType]}`);
+    if (mainGender === "dynamic") mainGender = "male";
   }
   if (isFemaleVocalTypeOn) {
     mainVocalParts.push(`Female Voice: ${femaleVocalType === FemaleVocalType.CUSTOM ? (customFemaleVocalType || 'Custom Female Vocal') : FEMALE_VOCAL_LABELS[femaleVocalType]}`);
+    if (mainGender === "dynamic") mainGender = "female";
   }
   if (vocalGender === VocalGender.CUSTOM && customVocalGender) {
     mainVocalParts.push(`Custom Character: ${customVocalGender}`);
+    if (mainGender === "dynamic") mainGender = "custom";
   } else if (vocalGender && mainVocalParts.length === 0) {
     mainVocalParts.push(`Gender: ${VOCAL_GENDER_LABELS[vocalGender]}`);
+    if (vocalGender === VocalGender.MALE && mainGender === "dynamic") mainGender = "male";
+    else if (vocalGender === VocalGender.FEMALE && mainGender === "dynamic") mainGender = "female";
   }
   const mainVocalSummary = mainVocalParts.length > 0 ? mainVocalParts.join(' | ') : 'Lead Vocalist (AI Dynamic to match music style)';
 
+  const mainLeadTag = mainGender === "male"
+    ? "Male Lead Vocals"
+    : mainGender === "female"
+      ? "Female Lead Vocals"
+      : mainGender === "duet"
+        ? "Duet Lead Vocals"
+        : "Lead Vocals";
+
   // Resolve Rap Vocal Identity (Independent Rap Vocal in Multilingual Mode)
   let rapVocalSummary = "";
+  let rapGenderTag = "";
+  let rapVocalMandateBlock = "";
+  let rapTagExamples = "";
+
   if (isMultilingualOn) {
-    if (rapVocalType === RapVocalType.CUSTOM && customRapVocal && customRapVocal.trim()) {
+    if (rapVocalType === RapVocalType.FEMALE) {
+      rapGenderTag = "Female Rap";
+      rapVocalSummary = `Female Rap Vocalist - Rhythmic rap delivery with feminine vocal color and fast cadence.`;
+      rapVocalMandateBlock = `
+    ========================================================================
+    CRITICAL MANDATE — RAP VOCAL IDENTITY LOCK: FEMALE RAPPER (FEMALE RAP VOCAL)
+    ========================================================================
+    - RAP VOCAL IDENTITY: FEMALE RAPPER (FEMALE RAP VOCAL).
+    - NEVER use generic tags like '[Rap Vocal Flow]', '[Rap Vocal]', '[Rap Verse]', '[Rap Bridge]', or '[Rap Outro]'.
+    - You MUST explicitly stamp the female rapper gender on every rap stanza and rap ad-lib:
+      * [Verse 2 - Female Rap Flow] or [Female Rap Verse 2]
+      * [Bridge - Female Rap Delivery] or [Female Rap Bridge]
+      * [Female Rap Breakdown] or [Female Rap Cadence]
+      * (female rap ad-lib: ...)
+      * Collaborative sections: [Chorus - ${mainLeadTag} & Female Rap Harmonies] / [Outro - ${mainLeadTag} & Female Rap Outro]
+    - In 'musicPrompt', 'optimizedPrompt', and 'musicPromptSummary':
+      * You MUST explicitly describe the featured artist as a 'distinct female rap vocalist' with 'expressive female rap delivery and rhythmic flow'.
+      * Highlight the contrast between the ${mainLeadTag} and the female rhythmic rap performance.
+      * Prohibited terms without gender qualifier: 'rap vocal', 'rap flow', 'mixed vocals'.
+    ========================================================================`;
+      rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Female Rap Flow], [Pre-Chorus - ${mainLeadTag}], [Chorus - ${mainLeadTag} with Full Harmonies], [Bridge - Female Rap Delivery], [Outro - ${mainLeadTag} & Female Rap Outro]`;
+    } else if (rapVocalType === RapVocalType.MALE) {
+      rapGenderTag = "Male Rap";
+      rapVocalSummary = `Male Rap Vocalist - Rhythmic rap delivery with masculine vocal color and punchy cadence.`;
+      rapVocalMandateBlock = `
+    ========================================================================
+    CRITICAL MANDATE — RAP VOCAL IDENTITY LOCK: MALE RAPPER (MALE RAP VOCAL)
+    ========================================================================
+    - RAP VOCAL IDENTITY: MALE RAPPER (MALE RAP VOCAL).
+    - NEVER use generic tags like '[Rap Vocal Flow]', '[Rap Vocal]', '[Rap Verse]', '[Rap Bridge]', or '[Rap Outro]'.
+    - You MUST explicitly stamp the male rapper gender on every rap stanza and rap ad-lib:
+      * [Verse 2 - Male Rap Flow] or [Male Rap Verse 2]
+      * [Bridge - Male Rap Delivery] or [Male Rap Bridge]
+      * [Male Rap Breakdown] or [Male Rap Cadence]
+      * (male rap ad-lib: ...)
+      * Collaborative sections: [Chorus - ${mainLeadTag} & Male Rap Harmonies] / [Outro - ${mainLeadTag} & Male Rap Outro]
+    - In 'musicPrompt', 'optimizedPrompt', and 'musicPromptSummary':
+      * You MUST explicitly describe the featured artist as a 'distinct male rap vocalist' with 'punchy male rap delivery and rhythmic flow'.
+      * Highlight the contrast between the ${mainLeadTag} and the male rhythmic rap performance.
+      * Prohibited terms without gender qualifier: 'rap vocal', 'rap flow', 'mixed vocals'.
+    ========================================================================`;
+      rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Male Rap Flow], [Pre-Chorus - ${mainLeadTag}], [Chorus - ${mainLeadTag} with Full Harmonies], [Bridge - Male Rap Delivery], [Outro - ${mainLeadTag} & Male Rap Outro]`;
+    } else if (rapVocalType === RapVocalType.DUET) {
+      rapGenderTag = "Male & Female Rap Duet";
+      rapVocalSummary = `Rap Duet - Synchronized male and female co-rappers delivering dynamic hip-hop flows.`;
+      rapVocalMandateBlock = `
+    ========================================================================
+    CRITICAL MANDATE — RAP VOCAL IDENTITY LOCK: RAP DUET (MALE + FEMALE)
+    ========================================================================
+    - RAP VOCAL IDENTITY: RAP DUET (MALE & FEMALE CO-RAPPERS).
+    - Explicitly stamp sections with: [Verse 2 - Rap Duet (Male & Female Rap Flow)], [Bridge - Male & Female Rap Delivery], etc.
+    - In 'musicPrompt', describe both male and female co-rappers collaborating alongside ${mainLeadTag}.
+    ========================================================================`;
+      rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Rap Duet (Male & Female Rap Flow)], [Chorus - ${mainLeadTag}], [Bridge - Male & Female Rap Delivery], [Outro - ${mainLeadTag} & Rap Duet Outro]`;
+    } else if (rapVocalType === RapVocalType.ALTERNATING) {
+      rapGenderTag = "Alternating Male / Female Rap";
+      rapVocalSummary = `Alternating Rap - Back-and-forth call & response between male and female rappers.`;
+      rapVocalMandateBlock = `
+    ========================================================================
+    CRITICAL MANDATE — RAP VOCAL IDENTITY LOCK: ALTERNATING MALE / FEMALE RAP
+    ========================================================================
+    - RAP VOCAL IDENTITY: ALTERNATING RAP (MALE RAPPER & FEMALE RAPPER CALL & RESPONSE).
+    - Explicitly stamp sections with: [Verse 2 - Alternating Rap (Male & Female Flow)], [Male Rap Lines], [Female Rap Lines].
+    - In 'musicPrompt', describe trading bars between male and female rappers alongside ${mainLeadTag}.
+    ========================================================================`;
+      rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Alternating Rap Flow], [Chorus - ${mainLeadTag}], [Bridge - Alternating Rap Delivery], [Outro - ${mainLeadTag} & Alternating Rap Outro]`;
+    } else if (rapVocalType === RapVocalType.CUSTOM && customRapVocal && customRapVocal.trim()) {
+      rapGenderTag = `Custom Rap (${customRapVocal.trim()})`;
       rapVocalSummary = `Custom Rapper (${customRapVocal.trim()})`;
+      rapVocalMandateBlock = `
+    ========================================================================
+    CRITICAL MANDATE — RAP VOCAL IDENTITY: CUSTOM (${customRapVocal.trim()})
+    ========================================================================
+    - RAP VOCAL CHARACTER: ${customRapVocal.trim()}.
+    - Explicitly stamp sections with [Rap Flow - ${customRapVocal.trim()}].
+    - In 'musicPrompt', detail this custom rap character alongside ${mainLeadTag}.
+    ========================================================================`;
+      rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Rap Flow (${customRapVocal.trim()})], [Chorus - ${mainLeadTag}]`;
     } else {
+      rapGenderTag = "AI Dynamic Rapper";
       rapVocalSummary = `${RAP_VOCAL_LABELS[rapVocalType]} (${RAP_VOCAL_DESCRIPTIONS[rapVocalType]})`;
+      rapVocalMandateBlock = `
+    ========================================================================
+    RAP VOCAL IDENTITY: AI DYNAMIC SELECTION
+    ========================================================================
+    - Dynamically select the rapper gender that best contrasts the ${mainLeadTag}.
+    - Stamp sections explicitly with [Female Rap Flow] or [Male Rap Flow] based on your selection, NEVER generic [Rap Vocal].
+    ========================================================================`;
+      rapTagExamples = `[Verse 1 - ${mainLeadTag}], [Verse 2 - Featured Rap Flow], [Chorus - ${mainLeadTag}]`;
     }
   }
     
@@ -747,17 +995,26 @@ export const generateLyricsAndPrompt = async (
 
     1. MAIN VOCAL (LEAD SINGER) DEFINITION:
        - Profile & Configuration: ${mainVocalSummary}
+       - Performer Tag: ${mainLeadTag}
        - Musical Role: Primary melodic driver. Sings all primary verses, pre-choruses, anthemic choruses, and melodic hooks.
        - Integrity: 100% preserves the user's primary vocal choices and gender.
 
     2. RAP VOCAL (RAPPER) DEFINITION:
        - Profile & Configuration: ${rapVocalSummary}
-       - Musical Role: Rhythmic & lyrical powerhouse. Executes rap stanzas (e.g. Verse 2 / Rap Bridge / Breakdown / Hype ad-libs), rapid-fire flow, rhythmic punch, and multilingual wordplay.
-       - Independent Gender & Timbre: May contrast or match the Main Vocal (e.g. Male Singer + Female Rapper, Female Singer + Male Rapper, etc.).
+       - Performer Tag: ${rapGenderTag}
+       - Musical Role: Rhythmic & lyrical powerhouse. Executes rap stanzas (Verse 2 / Rap Bridge / Breakdown / Hype ad-libs), rapid-fire flow, rhythmic punch, and multilingual wordplay.
+       - Independent Gender & Timbre: May contrast or match the Main Vocal (e.g. ${mainLeadTag} + ${rapGenderTag}).
+
+    ${rapVocalMandateBlock}
 
     3. DUAL-VOCAL HARMONIZATION & ZERO-CONTRADICTION DIRECTIVE:
-       - 'modifiedLyrics': MUST distinctly label performer tags for each section (e.g. [Verse 1 - Main Vocal], [Rap Verse 2 - Rap Vocal Flow], [Chorus - Main Vocal & Harmonies], [Rap Bridge - Rap Vocal Cadence], [Outro - Main Vocal & Rap Vocal Outro]).
-       - 'musicPrompt', 'optimizedPrompt', and 'musicPromptSummary': MUST explicitly describe BOTH the Lead Singer and Featured Rapper together. Articulate their complementary registers, stereo panning separation, dynamic contrast, and interplay between melodic singing and rhythmic rap.
+       - 'modifiedLyrics': MUST distinctly label performer tags for each section.
+         Format example: ${rapTagExamples}
+         DO NOT use generic tags like '[Rap Vocal Flow]', '[Rap Bridge]', or '[Rap Vocal]' without the rapper's explicit gender.
+       - 'musicPrompt', 'optimizedPrompt', and 'musicPromptSummary': MUST explicitly describe BOTH the ${mainLeadTag} and the ${rapGenderTag} together.
+         Articulate their complementary registers, stereo panning separation, dynamic contrast, and interplay between melodic singing and rhythmic rap.
+         ${rapVocalType === RapVocalType.FEMALE && mainGender === 'male' ? 'State explicitly: "Male lead singer with a distinct female rap vocalist, expressive female rap delivery, rhythmic and melodic rap flow, clear contrast between male melodic singing and female rhythmic rap performance, seamless vocal transitions, complementary vocal arrangement."' : ''}
+         ${rapVocalType === RapVocalType.MALE && mainGender === 'female' ? 'State explicitly: "Female lead singer with a distinct male rap vocalist, punchy male rap delivery, rhythmic flow, clear contrast between female melodic singing and male rhythmic rap performance, seamless vocal transitions, complementary vocal arrangement."' : ''}
     ========================================================================
     ` : ''}
     ` : `
@@ -867,10 +1124,10 @@ export const generateLyricsAndPrompt = async (
 
     REQUIRED OUTPUT FIELDS:
     1. 'songTitle': Create a fresh, UNIQUE, and emotionally high-value title. Identify the primary keyword or phrase from the [Chorus] or [Chant] that is repeated most frequently. IMPORTANT: Always generate a NEW title that avoids repeating the original title provided in the input lyrics. Look for a powerful earworm phrase like 'I See You' or a thematic core from the hook. DO NOT use the existing title if one is present in the source text.
-    2. 'modifiedLyrics': Polished lyrics with [Verse], [Chorus] tags${(isMultilingualOn && !isPureInstrumentalOn) ? ' and distinct singer tags clearly distinguishing Main Vocal and Rap Vocal sections (e.g. [Verse 1 - Main Vocal], [Rap Verse 2 - Rap Vocal], [Chorus - Main Vocal], [Rap Bridge - Rap Vocal])' : ''}.
-    3. 'musicPrompt': A professional multi-section narrative using technical studio analysis (Genre, Tempo, Key, Sound, Vocals, Arrangement, Mixing)${(isMultilingualOn && !isPureInstrumentalOn) ? '. MUST detail both Main Lead Vocal and Rap Vocal identities and their cohesive sonic synergy' : ''}.
-    4. 'optimizedPrompt' (MANDATORY): Create a cinematic, highly descriptive paragraph that seamlessly blends all elements (genre, tempo, key, mood, instruments, and vocal performance${(isMultilingualOn && !isPureInstrumentalOn) ? ' explicitly featuring both Main Singer and Featured Rapper' : ''}).
-    5. 'musicPromptSummary': A condensed technical version under 1000 characters${(isMultilingualOn && !isPureInstrumentalOn) ? ' explicitly synthesizing both Main Vocal and Rap Vocal identities' : ''}.
+    2. 'modifiedLyrics': Polished lyrics with [Verse], [Chorus] tags${(isMultilingualOn && !isPureInstrumentalOn) ? ` and distinct gendered performer tags clearly distinguishing Main Vocal and Rap Vocal sections (e.g. ${rapTagExamples})` : ''}.
+    3. 'musicPrompt': A professional multi-section narrative using technical studio analysis (Genre, Tempo, Key, Sound, Vocals, Arrangement, Mixing)${(isMultilingualOn && !isPureInstrumentalOn) ? `. MUST explicitly detail both ${mainLeadTag} and ${rapGenderTag} identities with their explicit genders and complementary sonic synergy` : ''}.
+    4. 'optimizedPrompt' (MANDATORY): Create a cinematic, highly descriptive paragraph that seamlessly blends all elements (genre, tempo, key, mood, instruments, and vocal performance${(isMultilingualOn && !isPureInstrumentalOn) ? ` explicitly mentioning both ${mainLeadTag} and ${rapGenderTag}` : ''}).
+    5. 'musicPromptSummary': A condensed technical version under 1000 characters${(isMultilingualOn && !isPureInstrumentalOn) ? ` explicitly synthesizing both ${mainLeadTag} and ${rapGenderTag} identities` : ''}.
   `;
 
   try {
@@ -899,6 +1156,25 @@ Your mission:
     // 2. Verbatim Original Lyrics Lock
     else if (isKeepOriginalLyricsOn && originalLyrics && originalLyrics.trim()) {
       parsed.modifiedLyrics = originalLyrics.trim();
+    }
+
+    // 3. Post-Generation Tag & Prompt Sanitization (Gender Enforcement)
+    if (!isPureInstrumentalOn && isMultilingualOn) {
+      const sanitized = sanitizeRapVocalTags(
+        parsed.modifiedLyrics || "",
+        parsed.musicPrompt || "",
+        parsed.optimizedPrompt || "",
+        parsed.musicPromptSummary || "",
+        rapVocalType,
+        isMultilingualOn,
+        mainLeadTag
+      );
+      if (!isKeepOriginalLyricsOn) {
+        parsed.modifiedLyrics = sanitized.modifiedLyrics;
+      }
+      parsed.musicPrompt = sanitized.musicPrompt;
+      parsed.optimizedPrompt = sanitized.optimizedPrompt;
+      parsed.musicPromptSummary = sanitized.musicPromptSummary;
     }
 
     return parsed;
