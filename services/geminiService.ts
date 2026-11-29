@@ -673,7 +673,8 @@ export const generateLyricsAndPrompt = async (
   lyricalLanguageCharacter: LyricalLanguageCharacter = LyricalLanguageCharacter.AI_AUTOMATIC,
   languageSectionMapping: LanguageSectionMapping = {},
   rapVocalType: RapVocalType = RapVocalType.AI_DYNAMIC,
-  customRapVocal: string = ""
+  customRapVocal: string = "",
+  isMultilingualAdvancedOn: boolean = false
 ): Promise<GenerationResponse> => {
   
   const styleLabel = (style === StyleOption.CUSTOM && customStyle && customStyle.trim()) 
@@ -850,6 +851,7 @@ export const generateLyricsAndPrompt = async (
     femaleVocalType,
     customFemaleVocalType,
     isMultilingualOn,
+    isMultilingualAdvancedOn,
     primaryLanguage,
     secondaryLanguages,
     rapVocalType,
@@ -1095,6 +1097,8 @@ export const generateLyricsAndPrompt = async (
       ${multilingualType === MultilingualType.RAP ? 'Traditional rhythmic rap flow with aggressive language mixing.' : ''}
       ${multilingualType === MultilingualType.NORMAL ? 'Standard singing delivery with natural language transitions.' : ''}
 
+    ${isMultilingualAdvancedOn ? `
+    [ADVANCED MULTILINGUAL SPECIFICATIONS ACTIVE]
     A. LANGUAGE MIXING PATTERN:
     - Mode: ${LANGUAGE_MIXING_PATTERN_LABELS[languageMixingPattern]} (${languageMixingPattern})
     - Execution Directive:
@@ -1151,6 +1155,10 @@ export const generateLyricsAndPrompt = async (
       8. Cultural Appropriateness & Nuance.
       9. Semantic Coherence & Narrative Progression across languages.
       10. Emotional Delivery & Authenticity.
+    ` : `
+    [STANDARD MULTILINGUAL ACTIVE — PENGATURAN LANJUTAN OFF]
+    - Natural lyrical harmony between ${LANGUAGE_LABELS[primaryLanguage]} and selected secondary languages (${secondaryLanguages.map(l => LANGUAGE_LABELS[l]).join(', ') || 'AI Curated Hybrid'}).
+    `}
     ` : ''}
 
     ${isEmotionalRapOn ? `

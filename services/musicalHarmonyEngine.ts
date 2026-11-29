@@ -96,6 +96,7 @@ export interface FullAppMusicalConfig {
   femaleVocalType: FemaleVocalType;
   customFemaleVocalType?: string;
   isMultilingualOn: boolean;
+  isMultilingualAdvancedOn?: boolean;
   primaryLanguage: LanguageOption;
   secondaryLanguages: LanguageOption[];
   rapVocalType: RapVocalType;
