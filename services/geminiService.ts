@@ -668,11 +668,17 @@ export const generateLyricsAndPrompt = async (
   lyricalLanguageCharacter: LyricalLanguageCharacter = LyricalLanguageCharacter.AI_AUTOMATIC,
   languageSectionMapping: LanguageSectionMapping = {},
   rapVocalType: RapVocalType = RapVocalType.AI_DYNAMIC,
-  customRapVocal: string = ""
+  customRapVocal: string = "",
+  isMultilingualAdvancedOn: boolean = false,
+  styleRecreationGuide: string = ""
 ): Promise<GenerationResponse> => {
   
-  const styleLabel = (style === StyleOption.CUSTOM && customStyle && customStyle.trim()) 
-    ? customStyle 
+  const styleLabel = (style === StyleOption.CUSTOM)
+    ? (customStyle && customStyle.trim()
+        ? customStyle.trim()
+        : (styleRecreationGuide && styleRecreationGuide.trim()
+            ? "Defined by Style Recreation Guide"
+            : STYLE_LABELS[style]))
     : STYLE_LABELS[style];
   
   const languageLabel = language === LanguageOption.AUTO 
@@ -817,7 +823,9 @@ export const generateLyricsAndPrompt = async (
     Act as an elite world-class music producer, lyricist, and director. Create a high-fidelity music generation prompt and refined lyrics based on the following complete configuration:
 
     SONG BASELINE:
-    - Primary Style/Genre: ${styleLabel}
+    - Primary Style/Genre (Broad Musical Identity): ${styleLabel}
+    ${styleRecreationGuide && styleRecreationGuide.trim() ? `- Style Recreation Guide (Detailed Sonic, Arrangement & Production Blueprint): ${styleRecreationGuide.trim()}
+    - Integration Rule: Harmoniously synthesize the Primary Style/Genre with EVERY specific detail in the Style Recreation Guide (era, BPM, musical key, instruments, melodic motifs, bass/drum groove, vocal character, harmonies, arrangement, mood, and mixing/production polish) into 'musicPrompt', 'optimizedPrompt', and 'musicPromptSummary' without contradiction, repetition, or omitting any user-specified detail.` : ''}
     - Language Configuration: ${isMultilingualOn ? 'MULTILINGUAL BLENDING ACTIVE' : languageLabel}
     - Song Structure: ${songStructure || "Standard Song Structure (Intro, Verse 1, Pre-Chorus, Chorus, Verse 2, Pre-Chorus, Chorus, Bridge, Chorus, Outro)"}
     - Negative Constraints: ${negativePrompt || "None"}
@@ -1046,6 +1054,8 @@ export const generateLyricsAndPrompt = async (
       ${multilingualType === MultilingualType.RAP ? 'Traditional rhythmic rap flow with aggressive language mixing.' : ''}
       ${multilingualType === MultilingualType.NORMAL ? 'Standard singing delivery with natural language transitions.' : ''}
 
+    ${isMultilingualAdvancedOn ? `
+    [ADVANCED MULTILINGUAL SPECIFICATIONS ACTIVE]
     A. LANGUAGE MIXING PATTERN:
     - Mode: ${LANGUAGE_MIXING_PATTERN_LABELS[languageMixingPattern]} (${languageMixingPattern})
     - Execution Directive:
@@ -1102,6 +1112,10 @@ export const generateLyricsAndPrompt = async (
       8. Cultural Appropriateness & Nuance.
       9. Semantic Coherence & Narrative Progression across languages.
       10. Emotional Delivery & Authenticity.
+    ` : `
+    [STANDARD MULTILINGUAL ACTIVE — PENGATURAN LANJUTAN OFF]
+    - Natural lyrical harmony between ${LANGUAGE_LABELS[primaryLanguage]} and selected secondary languages (${secondaryLanguages.map(l => LANGUAGE_LABELS[l]).join(', ') || 'AI Curated Hybrid'}).
+    `}
     ` : ''}
 
     ${isEmotionalRapOn ? `

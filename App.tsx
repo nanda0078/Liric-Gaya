@@ -76,6 +76,7 @@ export default function App() {
   const [language, setLanguage] = useState<LanguageOption>(LanguageOption.AUTO);
   const [rhymeScheme, setRhymeScheme] = useState<RhymeOption>(RhymeOption.ABAB);
   const [customStyle, setCustomStyle] = useState('');
+  const [styleRecreationGuide, setStyleRecreationGuide] = useState('');
   const [originalLyrics, setOriginalLyrics] = useState('');
   const [songStructure, setSongStructure] = useState('');
   const [negativePrompt, setNegativePrompt] = useState('');
@@ -123,7 +124,8 @@ export default function App() {
   const [customVocalGender, setCustomVocalGender] = useState('');
   const [primaryLanguage, setPrimaryLanguage] = useState<LanguageOption>(LanguageOption.INDONESIA);
   const [secondaryLanguages, setSecondaryLanguages] = useState<LanguageOption[]>([]);
-  // Enhanced Multilingual States (V1.1)
+  // Enhanced Multilingual States (V1.1 & V2)
+  const [isMultilingualAdvancedOn, setIsMultilingualAdvancedOn] = useState(false);
   const [isMultilingualAdvancedOpen, setIsMultilingualAdvancedOpen] = useState(false);
   const [isSecondaryLangOpen, setIsSecondaryLangOpen] = useState(false);
   const [secondaryLangSearch, setSecondaryLangSearch] = useState('');
@@ -432,8 +434,8 @@ export default function App() {
   };
 
   const handleGenerate = async () => {
-    if (style === StyleOption.CUSTOM && !customStyle.trim()) {
-      setError("Mohon deskripsikan gaya musik spesifik Anda.");
+    if (style === StyleOption.CUSTOM && !customStyle.trim() && !styleRecreationGuide.trim()) {
+      setError("Mohon deskripsikan gaya musik spesifik Anda atau isi Style Recreation Guide.");
       return;
     }
     setIsLoading(true);
@@ -502,7 +504,9 @@ export default function App() {
         lyricalLanguageCharacter,
         languageSectionMapping,
         rapVocalType,
-        customRapVocal
+        customRapVocal,
+        isMultilingualAdvancedOn,
+        styleRecreationGuide
       );
       setResult(data);
       if (data && data.modifiedLyrics) {
@@ -540,6 +544,7 @@ export default function App() {
     setIsVerseFlowOptimizerOn(true);
     setIsRepetitiveChantOn(false);
     setCustomStyle('');
+    setStyleRecreationGuide('');
     setLanguage(LanguageOption.AUTO);
     setRhymeScheme(RhymeOption.ABAB);
     setIsPureInstrumentalOn(false);
@@ -569,6 +574,7 @@ export default function App() {
     setSecondaryLanguages([]);
     setIsSecondaryLangOpen(false);
     setSecondaryLangSearch('');
+    setIsMultilingualAdvancedOn(false);
     setIsMultilingualAdvancedOpen(false);
     setLanguageMixingPattern(LanguageMixingPattern.AI_DYNAMIC);
     setLanguageRatio(LanguageRatio.AI_BALANCED);
@@ -876,6 +882,16 @@ export default function App() {
               <textarea value={customStyle} onChange={(e) => setCustomStyle(e.target.value)} placeholder="Deskripsikan gaya musik spesifik Anda..." className="w-full h-48 bg-slate-900/50 border border-white/10 text-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all placeholder:text-slate-600 text-sm resize-y font-mono" />
             </div>
           )}
+
+          <div className="mb-6">
+            <label className="block text-xs font-medium text-slate-400 mb-2 uppercase tracking-wider">Style Recreation Guide</label>
+            <textarea
+              value={styleRecreationGuide}
+              onChange={(e) => setStyleRecreationGuide(e.target.value)}
+              placeholder="Describe your desired music style in detail (era, BPM, key, instruments, rhythm, vocals, arrangement, production)..."
+              className="w-full h-32 bg-slate-900/50 border border-white/10 text-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all placeholder:text-slate-600 text-sm resize-y font-mono"
+            />
+          </div>
 
           <div className="mb-8 p-5 bg-accent/5 border border-accent/20 rounded-2xl">
              <label className="block text-xs font-bold text-accent mb-4 uppercase tracking-widest flex items-center gap-2">
@@ -1421,40 +1437,78 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 4. SEKSI PENGATURAN LANJUTAN MULTILINGUAL (EXPANDABLE / ACCORDION) */}
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10 transition-all">
-                  <div 
-                    onClick={() => setIsMultilingualAdvancedOpen(!isMultilingualAdvancedOpen)}
-                    className="flex items-center justify-between cursor-pointer select-none group"
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-violet-600/20 text-violet-400 flex items-center justify-center">
+                {/* 4. SEKSI PENGATURAN LANJUTAN MULTILINGUAL (INDEPENDENT TOGGLE & EXPANDABLE ACCORDION) */}
+                <div className={`p-4 bg-white/5 rounded-2xl border transition-all ${isMultilingualAdvancedOn ? 'border-violet-500/30 bg-violet-950/10' : 'border-white/10'}`}>
+                  <div className="flex items-center justify-between select-none gap-3">
+                    <div 
+                      onClick={() => setIsMultilingualAdvancedOpen(!isMultilingualAdvancedOpen)}
+                      className="flex items-center gap-2 cursor-pointer group flex-1"
+                    >
+                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${isMultilingualAdvancedOn ? 'bg-violet-600/30 text-violet-300' : 'bg-white/5 text-slate-500'}`}>
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                         </svg>
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <h4 className="text-xs font-bold text-accent uppercase tracking-widest group-hover:text-white transition-colors">
                             4. Pengaturan Lanjutan Multilingual
                           </h4>
-                          <span className="text-[9px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 font-medium border border-violet-500/30">
-                            {languageMixingPattern === LanguageMixingPattern.AI_DYNAMIC && languageRatio === LanguageRatio.AI_BALANCED ? 'AI Automatic Active' : 'Custom Configured'}
+                          <span className={`text-[9px] px-2 py-0.5 rounded-full font-medium border ${
+                            isMultilingualAdvancedOn 
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' 
+                              : 'bg-slate-800 text-slate-400 border-white/10'
+                          }`}>
+                            {isMultilingualAdvancedOn ? 'Aktif (ON)' : 'Nonaktif (OFF)'}
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-500">Pola pencampuran, target proporsi, pemetaan per bagian, transisi, & kontrol fonetik.</p>
                       </div>
                     </div>
-                    <div className={`p-1.5 rounded-lg bg-white/5 text-slate-400 group-hover:text-white transition-transform duration-300 ${isMultilingualAdvancedOpen ? 'rotate-180 text-violet-400' : ''}`}>
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                      </svg>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <Toggle 
+                        checked={isMultilingualAdvancedOn} 
+                        onChange={(checked) => {
+                          setIsMultilingualAdvancedOn(checked);
+                          if (checked) {
+                            setIsMultilingualAdvancedOpen(true);
+                          }
+                        }} 
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setIsMultilingualAdvancedOpen(!isMultilingualAdvancedOpen)}
+                        className={`p-1.5 rounded-lg bg-white/5 text-slate-400 hover:text-white transition-transform duration-300 ${isMultilingualAdvancedOpen ? 'rotate-180 text-violet-400' : ''}`}
+                        title={isMultilingualAdvancedOpen ? 'Tutup Pengaturan Lanjutan' : 'Buka Pengaturan Lanjutan'}
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
 
                   {isMultilingualAdvancedOpen && (
                     <div className="mt-5 pt-5 border-t border-white/5 space-y-4 animate-in fade-in slide-in-from-top-2">
-                      {/* A. POLA PENCAMPURAN BAHASA */}
+                      {!isMultilingualAdvancedOn && (
+                        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span>ℹ️</span>
+                            <span>Pengaturan lanjutan saat ini <strong>Nonaktif (OFF)</strong>. Aktifkan toggle di atas agar opsi di bawah aktif dan diproses oleh AI.</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsMultilingualAdvancedOn(true)}
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold border border-amber-500/30 transition-colors self-start sm:self-auto"
+                          >
+                            Aktifkan Toggle Lanjutan
+                          </button>
+                        </div>
+                      )}
+
+                      <div className={`space-y-4 transition-all duration-200 ${!isMultilingualAdvancedOn ? 'opacity-40 pointer-events-none select-none filter grayscale' : 'opacity-100'}`}>
+                        {/* A. POLA PENCAMPURAN BAHASA */}
                       <div>
                         <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1.5">
                           A. Pola Pencampuran Bahasa (Language Mixing Pattern)
@@ -1659,7 +1713,8 @@ export default function App() {
                         </div>
                       </div>
                     </div>
-                  )}
+                  </div>
+                )}
                 </div>
               </div>
             </div>
